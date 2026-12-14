@@ -46,26 +46,6 @@
   & .meteor, & .reflected-meteor { visibility: hidden; }
 }
 
-select.theme-picker {
-  flex: none;
-  width: auto;
-  min-height: 34px;
-  max-width: 106px;
-  margin: 0;
-  padding: 5px 7px;
-  border: 1px solid #69808c;
-  border-radius: 10px;
-  background: #172c3b;
-  color: #f3e5ca;
-  font: 13px system-ui, sans-serif;
-  color-scheme: dark;
-}
-.sky > .theme-picker { position: absolute; top: 22px; right: 4%; }
-@media (max-width: 720px) {
-  .conversation-header:has(.theme-picker), .memory-heading:has(.theme-picker), .world-header:has(.theme-picker) { flex-wrap: wrap; }
-  .sky > .theme-picker { top: 12px; }
-}
-
 :root[data-daylight="morning"] {
   --solar-x: 23%; --solar-y: 62%; --arrival: 12px;
   --sky-band: #9aaea6; --horizon-light: #f0ce91; --sun-edge: #f8c478;
