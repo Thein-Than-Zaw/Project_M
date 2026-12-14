@@ -1,0 +1,158 @@
+:root[data-daylight="morning"] {
+  --sky-top: #355969;
+  --sky-horizon: #98805b;
+  --day-panel: #273e44;
+  --day-edge: #253a42;
+  --day-sun: #ffdfaa;
+  --day-stars: .22;
+}
+:root[data-daylight="afternoon"] {
+  --sky-top: #315f80;
+  --sky-horizon: #689ba6;
+  --day-panel: #233e50;
+  --day-edge: #1d3749;
+  --day-sun: #fff0c6;
+  --day-stars: .12;
+}
+:root[data-daylight="evening"] {
+  --sky-top: #343e60;
+  --sky-horizon: #a26c42;
+  --day-panel: #373748;
+  --day-edge: #302f40;
+  --day-sun: #f2bb78;
+  --day-stars: .56;
+}
+:root:is([data-daylight="morning"],[data-daylight="afternoon"],[data-daylight="evening"]) {
+  & body, & .auth-layout, & .joined .auth-layout {
+    background-color: var(--day-edge);
+    background-image: radial-gradient(ellipse at 85% 0%, var(--sky-top), transparent 72%);
+    background-size: auto;
+  }
+  & .sky, & .conversation, & .together-card.landscape {
+    background: linear-gradient(170deg, var(--sky-top) 15%, var(--sky-horizon) 110%);
+  }
+  & :is(.sidebar,.mobile-nav,.form-card,.card,.pair-card,.connect-card,.games-panel,.conversation-header,.conversation-bottom) {
+    background-color: var(--day-panel);
+  }
+  & .form-card {
+    background-image: linear-gradient(145deg, transparent, var(--day-edge));
+  }
+  & .crescent, & .conversation::after {
+    background: var(--day-sun);
+    box-shadow: 0 0 18px color-mix(in srgb,var(--day-sun) 32%,transparent);
+  }
+  & .lake { background-color: var(--sky-top); background-image: linear-gradient(175deg, transparent, var(--day-edge)); }
+  & .ringed-planet { opacity: var(--day-stars); }
+  & .meteor, & .reflected-meteor { visibility: hidden; }
+}
+
+select.theme-picker {
+  flex: none;
+  width: auto;
+  min-height: 34px;
+  max-width: 106px;
+  margin: 0;
+  padding: 5px 7px;
+  border: 1px solid #69808c;
+  border-radius: 10px;
+  background: #172c3b;
+  color: #f3e5ca;
+  font: 13px system-ui, sans-serif;
+  color-scheme: dark;
+}
+.sky > .theme-picker { position: absolute; top: 22px; right: 4%; }
+@media (max-width: 720px) {
+  .conversation-header:has(.theme-picker), .memory-heading:has(.theme-picker), .world-header:has(.theme-picker) { flex-wrap: wrap; }
+  .sky > .theme-picker { top: 12px; }
+}
+
+:root[data-daylight="morning"] {
+  --solar-x: 23%; --solar-y: 62%; --arrival: 12px;
+  --sky-band: #9aaea6; --horizon-light: #f0ce91; --sun-edge: #f8c478;
+}
+:root[data-daylight="evening"] {
+  --solar-x: 77%; --solar-y: 71%; --arrival: -12px;
+  --sky-band: #827466; --horizon-light: #d69756; --sun-edge: #ed9d55;
+}
+:root:is([data-daylight="morning"],[data-daylight="evening"]) {
+  & :is(.sky,.conversation,.together-card.landscape) {
+    background: radial-gradient(ellipse at var(--solar-x) var(--solar-y), #ffdc992e, transparent 38%),
+      linear-gradient(180deg, var(--sky-top), var(--sky-band) 52%, var(--horizon-light) 79%, var(--day-edge));
+  }
+  & .moon-scene, & .conversation::after, & .together-card .sun {
+    left: var(--solar-x); right: auto; top: var(--solar-y); translate: -50% -50%;
+  }
+  & .crescent, & .conversation::after, & .together-card .sun {
+    background: linear-gradient(#fff0bf, var(--sun-edge));
+    box-shadow: 0 0 10px #ffe9ad66, 0 0 36px 8px #fbd89e32;
+  }
+  & .moon-reflection { left: var(--solar-x); }
+  & .lake { background-image: linear-gradient(180deg,var(--sky-band),var(--day-edge)); }
+  & .ringed-planet { visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-daylight="morning"],[data-daylight="evening"]) :is(.moon-scene,.together-card .sun),
+  :root:is([data-daylight="morning"],[data-daylight="evening"]) .conversation::after {
+    animation: sun-arrival 5s ease-out both;
+  }
+  @keyframes sun-arrival { from { margin-top: var(--arrival); } to { margin-top: 0; } }
+}
+
+[data-daylight="morning"] .home-window {
+  --window-light: #f4ce92;
+  --rim-offset: 1.5px;
+  --rim-light: #ffe6b56e;
+  background: radial-gradient(circle at 22% 70%, #fff0c6 0 7%, transparent 9%),
+    linear-gradient(170deg, #8aa9b1, #f5daa4 74%, #ba996e);
+}
+[data-daylight="afternoon"] .home-window {
+  --window-light: #b8dbe6;
+  background: radial-gradient(circle at 62% 24%, #fff6d4 0 8%, transparent 10%),
+    linear-gradient(#76abc7, #cee6e7 76%, #9fbcc0);
+}
+[data-daylight="evening"] .home-window {
+  --window-light: #eaa366;
+  --rim-offset: -1.5px;
+  --rim-light: #ffb07873;
+  background: radial-gradient(circle at 78% 76%, #ffcf88 0 8%, transparent 10%),
+    linear-gradient(#626782, #cc966a 68%, #bb7c53);
+}
+
+:is([data-daylight="morning"], [data-daylight="evening"]) .home-window i,
+:is([data-daylight="morning"], [data-daylight="evening"]) .home-window i::before {
+  box-shadow: inset var(--rim-offset) 0 2.5px var(--rim-light);
+}
+
+:root:is([data-daylight="morning"], [data-daylight="afternoon"], [data-daylight="evening"]) .shore-fireflies {
+  display: none;
+}
+:root:is([data-daylight="morning"], [data-daylight="afternoon"], [data-daylight="evening"]) .amber-cast {
+  animation: none;
+  stop-color: #101a26;
+}
+
+.star-field { opacity: calc(.76 * var(--sky-stars, 1)); }
+.sky::before { opacity: calc(.46 * var(--sky-stars, 1)); }
+.distant-stars, .chat-starlight::before, .login-night use[href="#milky-way"] {
+  opacity: var(--sky-stars, 1);
+}
+.chat-starlight i { filter: opacity(var(--sky-stars, 1)); }
+.galactic-reflection { opacity: calc(.38 * var(--sky-stars, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-daylight="evening"] :is(.star-field, .galactic-reflection, .distant-stars, .login-night use[href="#milky-way"]),
+  :root[data-daylight="evening"] :is(.sky, .chat-starlight)::before { transition: opacity 2s ease; }
+  :root[data-daylight="evening"] .chat-starlight i { transition: filter 2s ease; }
+}
+
+.sky-token {
+  width: 38px; height: 38px; pointer-events: none; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #edbc6759);
+}
+.sky-token use { display: none; }
+[data-daylight="morning"] .token-dawn,
+[data-daylight="afternoon"] .token-noon,
+[data-daylight="evening"] .token-dusk,
+[data-daylight="night"] .token-night,
+:root:not([data-daylight]) .token-night { display: inline; }

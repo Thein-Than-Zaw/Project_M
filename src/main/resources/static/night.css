@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  --ivory: #182b39;
+  --plum: #f2ecde;
+  --muted: #b4c4ce;
+  --rose: #e6c88f;
+  --border: #4b626f;
+  --danger: #ffc49a;
+  background: #0c1929;
+}
+body {
+  min-height: 100vh;
+  color: var(--plum);
+  background-color: #0c1929;
+  background-image: radial-gradient(ellipse at 80% 12%, #7896a51c, transparent 46%),
+    radial-gradient(circle at 27px 43px, #cee5f24a .8px, transparent 1.2px),
+    radial-gradient(circle at 96px 75px, #dad3b433 .7px, transparent 1.1px);
+  background-size: auto, 161px 173px, 219px 153px;
+  background-attachment: fixed;
+}
+.sidebar,.mobile-nav { background: #132534f5; }
+.card,.pair-card,.empty-card,.connect-card { box-shadow: 0 8px 26px #060e191f; }
+.counter-card { background: linear-gradient(125deg,#294458,#203442 60%,#454637); }
+label,.eyebrow,.code-note,.brand span,.reveal { color: #c5d3d8; }
+input,select,textarea { background-color: #10212f; border-color: var(--border); color: #fff3d9; }
+input::placeholder,textarea::placeholder { color: #abbac4; }
+.primary,.primary:hover { background: linear-gradient(110deg,#f6e6c2,#dfbd83); border-color: #edcf96; color: #29251d; }
+.secondary { background: #253b4a; color: #e9dbc0; border-color: #637987; }
+:focus-visible,input:focus { outline-color: #e6cb98; }
+.error-banner { background: #442f28; color: #ffceb0; border-color: #866040; }
+.notice { background: #203c3c; color: #c6e5db; border-color: #416664; }
+
+.together-card.landscape { background: linear-gradient(160deg,#23394d,#111f33); }
+.together-card .sun { background: #d8c69d; }
+.together-card .hill-back { background: #465f70; }
+.together-card .hill-middle { background: #344e60; }
+.together-card .hill-front { background: #273e4c; }
+.mine .bubble { background: #354e51; border-inline-end: 2px solid #c4aa79; }
+.upload-picker input::file-selector-button { color: #28251e; }
+.send-button, .new-messages, .gift-tabs button[aria-pressed=true] { color: #28251e; }
+
+/* A small four-pane window follows the partner's foreground presence. */
+:is(.world-header h1, .memory-heading h1, .conversation-header [data-partner])::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 17px;
+  height: 21px;
+  margin-inline-start: 10px;
+  border: 2px solid #847252;
+  border-radius: 8px 8px 2px 2px;
+  background:
+    linear-gradient(90deg, transparent 46%, #564d3d 46% 55%, transparent 55%),
+    linear-gradient(transparent 53%, #564d3d 53% 61%, transparent 61%);
+  background-color: #64583f;
+  box-shadow: 0 0 4px #dfa65316;
+}
+.partner-present :is(.world-header h1, .memory-heading h1, .conversation-header [data-partner])::after {
+  background-color: #ffce80;
+  border-color: #be955d;
+  box-shadow: 0 0 11px #f1b75d77;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.world-header h1, .memory-heading h1, .conversation-header [data-partner])::after {
+    transition: background-color 2s ease, box-shadow 2s ease, border-color 2s ease;
+  }
+}

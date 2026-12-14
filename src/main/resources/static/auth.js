@@ -11,8 +11,7 @@ function showMode(create) {
   clearErrors(); notice.hidden = true; signup.hidden = !create; login.hidden = create;
   document.querySelector('#login-tab').setAttribute('aria-pressed', String(!create));
   document.querySelector('#signup-tab').setAttribute('aria-pressed', String(create));
-  document.querySelector('#form-title').textContent = create ? 'Your story starts here.' : 'Welcome home.';
-  document.querySelector('#form-subtitle').textContent = create ? 'A private invitation. A little world of your own.' : 'Your little world is waiting for you.';
+  document.querySelector('#form-title').textContent = create ? 'Join us.' : 'Welcome home.';
 }
 document.querySelector('#login-tab').addEventListener('click', () => showMode(false));
 document.querySelector('#signup-tab').addEventListener('click', () => showMode(true));
@@ -68,3 +67,93 @@ if(new URLSearchParams(location.search).has('signedout')){notice.textContent='Yo
 window.addEventListener('pageshow',async()=>{try{const result=await fetch('/api/me',{cache:'no-store'});if(result.ok){const account=await result.json();window.location.replace(account.paired?'/home.html':'/space.html');}}catch{/* Form remains usable. */}});
 
 if(new URLSearchParams(location.search).has('passwordChanged')){notice.textContent='Password changed. Sign in with your new password. Your other devices have been signed out.';notice.hidden=false;}
+
+const bench = document.querySelector('.bench-scene');
+const figures = [...bench.querySelectorAll('.waiting-boy, .waiting-girl')];
+let drag;
+function stride(figure, distance) {
+  const wave = Math.sin(distance * Math.PI / 14);
+  figure.style.setProperty('--arm-swing', (wave * 10) + 'deg');
+  figure.style.setProperty('--swing', (wave * 23) + 'deg');
+  figure.style.setProperty('--bend-a', (Math.max(0, wave) * 24) + 'deg');
+  figure.style.setProperty('--bend-b', (Math.max(0, -wave) * 24) + 'deg');
+}
+function meet() {
+  if (document.body.classList.contains('homecoming')) return;
+  figures.forEach(figure => { stride(figure, 0); figure.removeAttribute('tabindex'); });
+  document.body.classList.add('homecoming');
+  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4900;
+  window.setTimeout(() => {
+    document.body.classList.add('joined');
+    document.getElementById('access-panel').hidden = false;
+    document.getElementById('login-tab').focus();
+  }, delay);
+}
+
+function sceneX(event) {
+  const svg = bench.querySelector('svg');
+  return new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+}
+figures.forEach((figure, index) => {
+  const direction = index === 0 ? 1 : -1;
+  const start = index === 0 ? -28 : 32;
+  function reset() {
+    drag = null;
+    figure.style.removeProperty('--start');
+    stride(figure, 0);
+  }
+  figure.addEventListener('pointerdown', event => {
+    if (drag || !event.isPrimary || event.button !== 0 || document.body.classList.contains('homecoming')) return;
+    drag = {id: event.pointerId, origin: sceneX(event), moved: false};
+    figure.setPointerCapture(event.pointerId);
+  });
+  figure.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const delta = sceneX(event) - drag.origin;
+    if (Math.abs(delta) > 3) drag.moved = true;
+    const travel = Math.max(0, Math.min(73, direction * delta));
+    figure.style.setProperty('--start', (start + direction * travel) + 'px');
+    stride(figure, travel);
+    if (travel >= 73) { drag = null; meet(); }
+  });
+  figure.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    const tapped = !drag.moved;
+    reset();
+    if (tapped) meet();
+  });
+  figure.addEventListener('lostpointercapture', event => {
+    if (drag?.id === event.pointerId) reset();
+  });
+  figure.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); meet(); }
+  });
+  figure.addEventListener('click', event => { if (event.detail === 0) meet(); });
+});
+
+const shoreCouple = document.querySelector('.shore-couple');
+const reflectedCouple = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+reflectedCouple.classList.add('couple-on-water');
+reflectedCouple.setAttribute('transform', 'translate(0 106) scale(1 -.47) translate(0 -106)');
+const reflection = shoreCouple.cloneNode(true);
+reflectedCouple.setAttribute('aria-hidden', 'true');
+reflection.querySelectorAll('[tabindex]').forEach(figure => {
+  figure.removeAttribute('tabindex');
+  figure.removeAttribute('role');
+});
+reflectedCouple.append(reflection);
+shoreCouple.after(reflectedCouple);
+
+const signInButton = login.querySelector('[type=submit]');
+signInButton.addEventListener('click', event => {
+  const rect = signInButton.getBoundingClientRect();
+  const x = event.detail ? event.clientX - rect.left : rect.width / 2;
+  const y = event.detail ? event.clientY - rect.top : rect.height / 2;
+  const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
+  signInButton.style.setProperty('--ripple-x', x + 'px');
+  signInButton.style.setProperty('--ripple-y', y + 'px');
+  signInButton.style.setProperty('--ripple-size', 2 * radius + 'px');
+  signInButton.classList.remove('rippling');
+  void signInButton.offsetWidth;
+  signInButton.classList.add('rippling');
+});
