@@ -364,7 +364,20 @@ log.addEventListener('scroll',()=>{if(reactionPersistent&&reactionAnchor?.isConn
 
 // CHAT-03: compact composer follows the visual viewport when the mobile keyboard opens.
 function resizeComposer(){const input=$('#message-body');input.style.height='auto';const cap=Math.min(100,(window.visualViewport?.height||innerHeight)*.22);input.style.height=Math.min(cap,Math.max(36,input.scrollHeight))+'px';input.style.overflowY=input.scrollHeight>cap?'auto':'hidden';}
-function resizeChatViewport(){const view=window.visualViewport;document.documentElement.style.setProperty('--chat-height',(view?.height||innerHeight)+'px');document.documentElement.style.setProperty('--chat-top',(view?.offsetTop||0)+'px');resizeComposer();if(nearBottom())log.scrollTop=log.scrollHeight;}
+function resizeChatViewport(){
+  const view=window.visualViewport;
+  const height=view?.height||innerHeight;
+  const root=document.documentElement;
+  root.style.setProperty('--chat-height',height+'px');
+  root.style.setProperty('--chat-top',(view?.offsetTop||0)+'px');
+  // On iOS the layout viewport keeps its full height behind the software keyboard.
+  root.classList.toggle('composer-keyboard-open',!!view && view.scale===1 &&
+    document.activeElement===$('#message-body') && root.clientHeight-height>100);
+  resizeComposer();
+  if(nearBottom())log.scrollTop=log.scrollHeight;
+}
+$('#message-body').addEventListener('focus',resizeChatViewport);
+$('#message-body').addEventListener('blur',()=>requestAnimationFrame(resizeChatViewport));
 window.visualViewport?.addEventListener('resize',resizeChatViewport);window.visualViewport?.addEventListener('scroll',resizeChatViewport);window.addEventListener('resize',resizeChatViewport);resizeChatViewport();updateCount();
 function insideMessageMenu(event){const panel=$('#message-actions'),rect=panel.getBoundingClientRect();return panel.contains(event.target)&&event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;}
 $('#message-actions').addEventListener('contextmenu',event=>event.preventDefault());
