@@ -4,7 +4,9 @@ dialog.weather-cover { position:fixed; inset:0; margin:0; box-sizing:border-box;
 .weather-scene { min-height:100%; box-sizing:border-box; padding:max(36px,env(safe-area-inset-top)) 5vw max(24px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:space-around; gap:28px }
 .forecast-board { width:min(88vw,310px); font:15px/1.4 system-ui,sans-serif; }
 .sky .forecast-board { z-index:1; width:min(76vw,250px); gap:2px; }
-.sky .forecast-city { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 8px; padding:8px 12px; }
+.sky .forecast-city { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 8px; padding:14px 12px; background:rgba(24,48,71,.65); }
+.sky .forecast-city select { background:transparent; }
+.sky .forecast-city option { background:#183047; }
 .sky .forecast-city small { grid-column:1 / -1; }
 .sky .forecast-city p { text-align:right; }
 .forecast-city { display:grid; align-content:start; gap:3px; background:#183047ed; color:#fff4dc; border:1px solid #bdd7dc33; border-radius:16px; padding:12px; }
