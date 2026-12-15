@@ -3,7 +3,10 @@ dialog.weather-cover { position:fixed; inset:0; margin:0; box-sizing:border-box;
 .weather-cover::backdrop { background:#13263d }
 .weather-scene { min-height:100%; box-sizing:border-box; padding:max(36px,env(safe-area-inset-top)) 5vw max(24px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:space-around; gap:28px }
 .forecast-board { width:min(88vw,310px); font:15px/1.4 system-ui,sans-serif; }
-.sky .forecast-board { z-index:1; gap:6px; }
+.sky .forecast-board { z-index:1; width:min(76vw,250px); gap:2px; }
+.sky .forecast-city { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 8px; padding:8px 12px; }
+.sky .forecast-city small { grid-column:1 / -1; }
+.sky .forecast-city p { text-align:right; }
 .forecast-city { display:grid; align-content:start; gap:3px; background:#183047ed; color:#fff4dc; border:1px solid #bdd7dc33; border-radius:16px; padding:12px; }
 .forecast-city select { max-width:100%; min-width:0; width:100%; color:inherit; background:#183047; font:600 16px system-ui; border:0; padding:3px 0; }
 .forecast-city time { font:14px system-ui; color:#d0dde4; }
@@ -12,7 +15,7 @@ dialog.weather-cover { position:fixed; inset:0; margin:0; box-sizing:border-box;
 .forecast-city small,.forecast-board>a { font:12px/1.35 system-ui; }
 .forecast-board>a { display:inline-block; margin-top:5px; }
 .joined .sky .forecast-board { display:none }
-@media(max-height:510px) and (orientation:landscape) { .sky .forecast-board { width:36vw; } .sky .bench-scene { left:72%;width:50vw; } }
+@media(max-height:510px) and (orientation:landscape) { .sky .forecast-board { width:min(36vw,250px); } .sky .bench-scene { left:72%;width:50vw; } }
 
 .cover-couple { display:block; width:min(96%,680px); }
 .cover-bench { position:relative; }
