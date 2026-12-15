@@ -28,8 +28,8 @@ class GiftIntegrationTest {
         assertEquals(401,f.transport.new Browser().get("/api/gifts").statusCode());
         assertEquals(401,f.transport.new Browser().get("/stickers/blobfox/blobfox.png").statusCode());
         var response=f.a.get("/api/gifts");assertEquals(200,response.statusCode());var page=f.transport.tree(response);
-        assertEquals(66,page.get("total").asInt());assertEquals(60,page.get("items").size());assertTrue(page.get("hasMore").asBoolean());assertEquals(7,page.get("packs").size());
-        var second=f.transport.tree(f.a.get("/api/gifts?offset=60"));assertEquals(6,second.get("items").size());
+        assertEquals(96,page.get("total").asInt());assertEquals(60,page.get("items").size());assertTrue(page.get("hasMore").asBoolean());assertEquals(7,page.get("packs").size());
+        var second=f.transport.tree(f.a.get("/api/gifts?offset=60"));assertEquals(36,second.get("items").size());
         var found=f.transport.tree(f.b.get("/api/gifts?pack=love&q=heart"));assertTrue(found.get("items").size()>0);for(var item:found.get("items")){assertEquals("love",item.get("pack").asText());assertTrue(item.get("name").asText().toLowerCase(Locale.ROOT).contains("heart"));assertEquals(200,f.b.get(item.get("assetPath").asText()).statusCode());}
         assertEquals(400,f.a.get("/api/gifts?offset=-1").statusCode());assertEquals(400,f.a.get("/api/gifts?q="+"x".repeat(81)).statusCode());
         assertEquals(0,f.history(f.b,"").get("unreadCount").asInt());assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM chat_message",Integer.class));

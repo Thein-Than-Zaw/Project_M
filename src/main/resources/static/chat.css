@@ -228,3 +228,7 @@ body:not(.still-stickers) .gift-bubble > img:not([hidden]) + strong { display: n
   height: auto;
   aspect-ratio: 1;
 }
+.messages .gift-bubble > img[src^="/stickers/tm/"] {
+  width: clamp(112px, 15vw, 144px);
+  aspect-ratio: auto;
+}
