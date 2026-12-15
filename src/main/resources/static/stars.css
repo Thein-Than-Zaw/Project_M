@@ -991,3 +991,21 @@ body:not(.homecoming) .bench-scene .girl-arm {
 
 /* Their inside arms pass out of sight as they turn toward the lake. */
 .homecoming .bench-scene .reaching-arm { opacity: calc(1 - var(--sit-depth)); }
+
+/* Paint the login canvas behind the iPhone status bar and during overscroll. */
+html.login-page {
+  background-color: var(--sky-top, #0b172a);
+}
+@media (hover: none) and (pointer: coarse) {
+  html.login-page, .login-page body { scrollbar-width: none; }
+  html.login-page::-webkit-scrollbar, .login-page body::-webkit-scrollbar { display: none; }
+  .login-page .auth-layout { min-height: 100svh; }
+  .login-page .sky .brand {
+    top: calc(26px + env(safe-area-inset-top));
+    left: max(6%, calc(12px + env(safe-area-inset-left)));
+  }
+  .login-page .form-panel {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  }
+}
