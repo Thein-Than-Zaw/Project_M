@@ -28,7 +28,7 @@ public class SecurityConfig {
         return http
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/manifest.json", "/weather-icon-180.png", "/weather-icon-192.png", "/weather-icon-512.png", "/pwa.js", "/sw.js", "/auth.css", "/stars.css", "/bench-scene.js", "/partner-scene.css", "/daylight.css", "/daylight.js", "/auth.js", "/space.js", "/home.js", "/pairing.css", "/night.css", "/pairing-socket.js", "/api/csrf",
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/manifest.json", "/weather-icon-180.png", "/weather-icon-192.png", "/weather-icon-512.png", "/pwa.js", "/sw.js", "/weather.css", "/auth.css", "/stars.css", "/bench-scene.js", "/partner-scene.css", "/daylight.css", "/daylight.js", "/auth.js", "/space.js", "/home.js", "/pairing.css", "/night.css", "/pairing-socket.js", "/api/csrf",
                     "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").anonymous()
                 .requestMatchers(HttpMethod.GET, "/api/me", "/space.html").authenticated()

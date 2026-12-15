@@ -1,13 +1,13 @@
-<!doctype html><html lang="en" class="login-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yangon Weather</title><link rel="stylesheet" href="./auth.css"><link rel="stylesheet" href="./stars.css"><script src="./auth.js" defer></script><link rel="stylesheet" href="./daylight.css"><script src="./daylight.js"></script><link rel="manifest" href="/manifest.json">
+<!doctype html><html lang="en" class="login-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Weather</title><link rel="stylesheet" href="./auth.css"><link rel="stylesheet" href="./stars.css"><script src="./auth.js" defer></script><link rel="stylesheet" href="./daylight.css"><script src="./daylight.js"></script><link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="/weather-icon-180.png">
 <meta name="theme-color" content="#0b172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Weather">
-<script src="/pwa.js" defer></script></head><body>
+<link rel="stylesheet" href="/weather.css"><script src="/pwa.js" defer></script></head><body>
 <main class="auth-layout"><aside class="sky">
   <script src="./bench-scene.js"></script>
-  <section class="brand weather-summary" aria-label="Current weather"><h1>Yangon</h1><strong id="temperature">—</strong><p id="conditions" role="status">Updating forecast…</p><a href="https://open-meteo.com/" rel="noreferrer">Weather by Open-Meteo</a></section>
+  <section class="brand forecast-board" aria-label="Saved cities"></section>
 </aside>
 <section id="access-panel" class="form-panel" hidden aria-labelledby="form-title"><div class="login-night" aria-hidden="true">
   <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMin slice" fill="none" stroke-linecap="round">
