@@ -997,8 +997,6 @@ html.login-page {
   background-color: var(--sky-top, #0b172a);
 }
 @media (hover: none) and (pointer: coarse) {
-  html.login-page, .login-page body { scrollbar-width: none; }
-  html.login-page::-webkit-scrollbar, .login-page body::-webkit-scrollbar { display: none; }
   .login-page .auth-layout { min-height: 100svh; }
   .login-page .sky .brand {
     top: calc(26px + env(safe-area-inset-top));
