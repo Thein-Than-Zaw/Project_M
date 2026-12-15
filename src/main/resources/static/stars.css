@@ -1007,3 +1007,10 @@ html.login-page {
     padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
   }
 }
+
+.sky .weather-summary { gap: 4px; font-family: system-ui, sans-serif; }
+.weather-summary h1, .weather-summary p { margin: 0; }
+.weather-summary h1 { font-size: 22px; font-weight: 500; }
+.weather-summary strong { font-size: clamp(38px, 7vh, 72px); font-weight: 300; line-height: 1.05; }
+.weather-summary p { font-size: 16px; }
+.weather-summary a { font-size: 12px; margin-top: 6px; }

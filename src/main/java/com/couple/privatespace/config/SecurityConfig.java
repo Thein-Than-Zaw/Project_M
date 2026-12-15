@@ -28,7 +28,7 @@ public class SecurityConfig {
         return http
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/manifest.json", "/tm-icon-180.png", "/tm-icon-192.png", "/tm-icon-512.png", "/pwa.js", "/sw.js", "/auth.css", "/stars.css", "/bench-scene.js", "/partner-scene.css", "/daylight.css", "/daylight.js", "/auth.js", "/space.js", "/home.js", "/pairing.css", "/night.css", "/pairing-socket.js", "/api/csrf",
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/manifest.json", "/weather-icon-180.png", "/weather-icon-192.png", "/weather-icon-512.png", "/pwa.js", "/sw.js", "/auth.css", "/stars.css", "/bench-scene.js", "/partner-scene.css", "/daylight.css", "/daylight.js", "/auth.js", "/space.js", "/home.js", "/pairing.css", "/night.css", "/pairing-socket.js", "/api/csrf",
                     "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").anonymous()
                 .requestMatchers(HttpMethod.GET, "/api/me", "/space.html").authenticated()
@@ -75,7 +75,7 @@ public class SecurityConfig {
             .addFilterBefore(new AuthFilters.Traffic(limiter), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new AuthFilters.CurrentAccount(accounts), AuthorizationFilter.class)
             .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
-                "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")))
+                "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.open-meteo.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")))
             .build(); // Native form filter rotates/saves session; CSRF and no-store remain enabled.
     }
 

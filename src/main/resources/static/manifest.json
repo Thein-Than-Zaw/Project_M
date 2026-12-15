@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "T & M Haven",
-  "short_name": "T & M",
+  "name": "Weather",
+  "short_name": "Weather",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,13 +9,13 @@
   "theme_color": "#182938",
   "icons": [
     {
-      "src": "/tm-icon-192.png",
+      "src": "/weather-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/tm-icon-512.png",
+      "src": "/weather-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

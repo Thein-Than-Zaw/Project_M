@@ -64,7 +64,7 @@ login.addEventListener('submit',event=>{event.preventDefault();send(login,false)
 signup.addEventListener('submit',event=>{event.preventDefault();send(signup,true);});
 if(new URLSearchParams(location.search).has('expired')){notice.textContent='Your session has expired. Please sign in again.';notice.hidden=false;}
 if(new URLSearchParams(location.search).has('signedout')){notice.textContent='You have signed out. See you soon.';notice.hidden=false;}
-window.addEventListener('pageshow',async()=>{try{const result=await fetch('/api/me',{cache:'no-store'});if(result.ok){const account=await result.json();window.location.replace(account.paired?'/home.html':'/space.html');}}catch{/* Form remains usable. */}});
+
 
 if(new URLSearchParams(location.search).has('passwordChanged')){notice.textContent='Password changed. Sign in with your new password. Your other devices have been signed out.';notice.hidden=false;}
 
@@ -83,10 +83,18 @@ function meet() {
   figures.forEach(figure => { stride(figure, 0); figure.removeAttribute('tabindex'); });
   document.body.classList.add('homecoming');
   const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4900;
-  window.setTimeout(() => {
+  window.setTimeout(async () => {
+    try {
+      const response = await fetch('/api/me', {cache: 'no-store', signal: AbortSignal.timeout(3000)});
+      if (response.ok) {
+        const account = await response.json();
+        location.replace(account.paired ? '/home.html' : '/space.html');
+        return;
+      }
+    } catch { /* Keep the form available. */ }
     document.body.classList.add('joined');
     document.getElementById('access-panel').hidden = false;
-    document.getElementById('login-tab').focus();
+    document.getElementById('login-email').focus({preventScroll:true});
   }, delay);
 }
 
@@ -118,17 +126,20 @@ figures.forEach((figure, index) => {
   });
   figure.addEventListener('pointerup', event => {
     if (drag?.id !== event.pointerId) return;
-    const tapped = !drag.moved;
     reset();
-    if (tapped) meet();
   });
   figure.addEventListener('lostpointercapture', event => {
     if (drag?.id === event.pointerId) reset();
   });
   figure.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); meet(); }
+    if (event.key !== (index === 0 ? 'ArrowRight' : 'ArrowLeft')) return;
+    event.preventDefault();
+    const travel = Math.min(73, Math.abs(parseFloat(figure.style.getPropertyValue('--start') || start) - start) + 8);
+    figure.style.setProperty('--start', (start + direction * travel) + 'px');
+    stride(figure, travel);
+    if (travel === 73) meet();
   });
-  figure.addEventListener('click', event => { if (event.detail === 0) meet(); });
+  figure.addEventListener('blur', () => { if (!drag) reset(); });
 });
 
 const shoreCouple = document.querySelector('.shore-couple');
@@ -157,3 +168,25 @@ signInButton.addEventListener('click', event => {
   void signInButton.offsetWidth;
   signInButton.classList.add('rippling');
 });
+
+async function refreshWeather() {
+  const status = document.getElementById('conditions');
+  const temperature = document.getElementById('temperature');
+  try {
+    const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.84&longitude=96.17&current=temperature_2m,weather_code', {
+      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error();
+    const {current} = await response.json();
+    if (!Number.isFinite(current?.temperature_2m)) throw new Error();
+    temperature.textContent = Math.round(current.temperature_2m) + '°C';
+    const code = current.weather_code;
+    const skies = ['Clear sky', 'Mainly clear', 'Partly cloudy', 'Overcast'];
+    status.textContent = skies[code] || (code >= 95 ? 'Thunderstorms' : code >= 85 ? 'Snow showers' : code >= 80 ? 'Rain showers' : code >= 71 ? 'Snow' : code >= 61 ? 'Rain' : code >= 51 ? 'Drizzle' : 'Fog');
+  } catch {
+    temperature.textContent = '—';
+    status.textContent = 'Forecast unavailable';
+  }
+}
+refreshWeather();
+setInterval(refreshWeather, 15 * 60 * 1000);
