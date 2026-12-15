@@ -232,3 +232,11 @@ body:not(.still-stickers) .gift-bubble > img:not([hidden]) + strong { display: n
   width: clamp(112px, 15vw, 144px);
   aspect-ratio: auto;
 }
+
+@media (display-mode: standalone) and (max-width: 760px) {
+  .chat-world {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+}
