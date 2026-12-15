@@ -237,7 +237,7 @@ body:not(.still-stickers) .gift-bubble > img:not([hidden]) + strong { display: n
   .conversation-header { position: relative; z-index: 2; background: #182c3d; }
   .chat-world {
     box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
     background-color: #182c3d;
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
