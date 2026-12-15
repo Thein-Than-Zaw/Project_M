@@ -18,7 +18,10 @@ public class NotificationEvents {
  public NotificationEvents(JdbcTemplate jdbc,ApplicationEventPublisher events){this.jdbc=jdbc;this.events=events;}
  private void save(UUID space,UUID recipient,UUID source,String type,UUID target){
   int added=jdbc.update("INSERT INTO notification_inbox(id,space_id,recipient_id,source_event_id,type,target_id) VALUES (?,?,?,?,?,?) ON CONFLICT(source_event_id,recipient_id,type) DO NOTHING",UUID.randomUUID(),space,recipient,source,type,target);
-  if(added>0)events.publishEvent(new HomeService.Changed(List.of(recipient),"notifications.updated"));
+  if(added>0){
+   jdbc.update("UPDATE weather_push_device SET pending=?,next_attempt=now() WHERE owner_id=?",UUID.randomUUID(),recipient);
+   events.publishEvent(new HomeService.Changed(List.of(recipient),"notifications.updated"));
+  }
  }
  @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
  public void message(ChatService.Changed event){

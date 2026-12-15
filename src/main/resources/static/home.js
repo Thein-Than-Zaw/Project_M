@@ -135,7 +135,7 @@ renderNotificationSettings();
 $('#notification-volume').addEventListener('input',event=>{notificationSounds.setVolume(event.target.value);$('#notification-volume-value').value=notificationSounds.volume+'%';$('#notification-preview').disabled=notificationSounds.muted||notificationSounds.volume===0;});
 $('#notification-preview').addEventListener('click',async()=>{await enableNotificationSounds();if(notificationSounds.enabled)notificationSounds.preview();});
 function renderBrowserNotifications(){
- const toggle=$('#browser-notification-enabled');toggle.disabled=!browserNotifications.supported;toggle.checked=browserNotifications.enabled;$('#browser-notification-test').disabled=!browserNotifications.enabled;
+ const toggle=$('#browser-notification-enabled');toggle.disabled=!browserNotifications.supported || document.querySelector('#weather-alert').checked;toggle.checked=browserNotifications.enabled;$('#browser-notification-test').disabled=!browserNotifications.enabled;
  $('#browser-notification-state').textContent=browserNotifications.error||(!browserNotifications.supported?'Not supported here. In-app alerts remain available.':browserNotifications.permission==='denied'?'Blocked by browser permissions. Allow notifications in your browser site settings.':browserNotifications.enabled?'On · alerts appear while you use another tab or app. Message contents stay private.':'Off · turn on to request browser permission. The app must remain open.');
 }
 $('#browser-notification-enabled').addEventListener('change',async event=>{const enabled=event.target.checked;event.target.disabled=true;try{if(enabled)await browserNotifications.enable();else browserNotifications.disable();$('#notification-settings-error').hidden=true;}catch(error){$('#notification-settings-error').hidden=false;$('#notification-settings-error').textContent=error.message;}finally{renderBrowserNotifications();}});
@@ -149,3 +149,49 @@ async function saveProfilePhoto(file){
 }
 
 window.addEventListener('partner-nickname-updated',()=>load(false));
+
+async function setupWeatherAlerts() {
+  const toggle = document.querySelector('#weather-alert');
+  const state = document.querySelector('#weather-alert-state');
+  const browserSwitch = document.querySelector('#browser-notification-enabled');
+  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
+    state.textContent = 'On iPhone, open Weather from the Home Screen to enable alerts.';
+    return;
+  }
+  const path = '/api/notifications/device';
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const {key} = await api(path);
+    const appKey = Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+    let subscription = await registration.pushManager.getSubscription();
+    if (subscription) await api(path,'POST',{endpoint:subscription.endpoint});
+    function render() {
+      try { localStorage.setItem('weather.privatePush', String(!!subscription)); } catch {}
+      toggle.checked = !!subscription;
+      toggle.disabled = false;
+      if (subscription) { browserNotifications.disable(); browserSwitch.disabled = true; }
+      else renderBrowserNotifications();
+      state.textContent = subscription ? 'On · Weather · New update' : 'Show only Weather · New update on this device.';
+    }
+    render();
+    toggle.addEventListener('change',async () => {
+      toggle.disabled = true;
+      try {
+        if (toggle.checked) {
+          const permission = await Notification.requestPermission();
+          if (permission !== 'granted') throw Error('Allow Weather notifications in device settings to turn this on.');
+          subscription = await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+          try { await api(path,'POST',{endpoint:subscription.endpoint}); }
+          catch (error) { await subscription.unsubscribe(); subscription=null; throw error; }
+        } else if (subscription) {
+          await api(path,'DELETE',{endpoint:subscription.endpoint});
+          await subscription.unsubscribe();
+          subscription = null;
+          for (const n of await registration.getNotifications({tag:'weather-update'})) n.close();
+        }
+        render();
+      } catch (error) { render(); state.textContent = error.message; }
+    });
+  } catch { state.textContent = 'Could not load device alert settings. Reopen this page to retry.'; }
+}
+setupWeatherAlerts();

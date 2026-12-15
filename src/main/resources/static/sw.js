@@ -15,3 +15,13 @@ self.addEventListener('fetch', event => {
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
   )));
 });
+
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('Weather', {
+    body: 'New update', icon: '/weather-icon-192.png', tag: 'weather-update'
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(clients.openWindow('/'));
+});

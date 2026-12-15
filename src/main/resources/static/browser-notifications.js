@@ -18,7 +18,7 @@ export function createBrowserNotifications({storage,api,secure,isBackground,focu
   },
   disable,sync(){opted=storage.getItem('couple.browserNotifications.enabled')==='true';if(!enabled())for(const id of active.keys())dismiss(id);onChange();},dismiss,
   async show({id,title,body,onClick,test=false}){
-   if(!id||dismissed.has(id)||!enabled()||(!test&&!isBackground()))return false;
+   if(storage.getItem('weather.privatePush')==='true'||!id||dismissed.has(id)||!enabled()||(!test&&!isBackground()))return false;
    try{return await lock(()=>{
     if(dismissed.has(id)||!enabled()||(!test&&!isBackground()))return false;
     let seen=[];try{const saved=JSON.parse(storage.getItem('couple.browserNotifications.recent')||'[]');if(Array.isArray(saved))seen=saved;}catch{}
