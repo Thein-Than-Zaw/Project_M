@@ -39,7 +39,7 @@ class GiftMigrationTest {
                 String original=c.getSchema();try{
                 c.setSchema(schema);
                 try(var r=s.executeQuery("SELECT row(id,space_id,sequence,sender_id,client_message_id,body,created_at,delivered_at,read_at)::text,type,gift_code,gift_name,gift_asset_path FROM chat_message")){assertTrue(r.next());assertEquals(before,r.getString(1));assertEquals("TEXT",r.getString(2));assertNull(r.getString(3));assertNull(r.getString(4));assertNull(r.getString(5));assertFalse(r.next());}
-                try(var r=s.executeQuery("SELECT count(*) FROM gift_catalog")){assertTrue(r.next());assertEquals(369,r.getInt(1));}
+                try(var r=s.executeQuery("SELECT count(*) FROM gift_catalog")){assertTrue(r.next());assertEquals(381,r.getInt(1));}
                 }finally{c.setSchema(original);}
             }
         }finally{
