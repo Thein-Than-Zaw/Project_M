@@ -25,7 +25,7 @@ function displayError(result, form, create) {
   let first;
   for (const [field, message] of Object.entries(result.fieldErrors || {})) {
     const input = form.elements.namedItem(field), label = document.getElementById(`${create ? '' : 'login-'}${field}-error`);
-    if (input && label) { input.setAttribute('aria-invalid', 'true'); label.textContent = message; first ||= input; }
+    if (input && label) { if (!create && !first) selectStep(field !== 'email'); input.setAttribute('aria-invalid', 'true'); label.textContent = message; first ||= input; }
   }
   (first || errorBanner).focus();
 }
@@ -60,7 +60,7 @@ async function send(form, create) {
     submitting = false; button.disabled = false; button.textContent = originalText; form.removeAttribute('aria-busy'); document.querySelectorAll('.tabs button').forEach(tab => { tab.disabled = false; });
   }
 }
-login.addEventListener('submit',event=>{event.preventDefault();send(login,false);});
+login.addEventListener('submit',event=>{event.preventDefault();if (!source.closest('.field').hidden) advance(); else send(login,false);});
 signup.addEventListener('submit',event=>{event.preventDefault();send(signup,true);});
 if(new URLSearchParams(location.search).has('expired')){notice.textContent='Your session has expired. Please sign in again.';notice.hidden=false;}
 if(new URLSearchParams(location.search).has('signedout')){notice.textContent='You have signed out. See you soon.';notice.hidden=false;}
@@ -68,80 +68,46 @@ if(new URLSearchParams(location.search).has('signedout')){notice.textContent='Yo
 
 if(new URLSearchParams(location.search).has('passwordChanged')){notice.textContent='Password changed. Sign in with your new password. Your other devices have been signed out.';notice.hidden=false;}
 
-const bench = document.querySelector('.bench-scene');
-const figures = [...bench.querySelectorAll('.waiting-boy, .waiting-girl')];
-let drag;
-function stride(figure, distance) {
-  const wave = Math.sin(distance * Math.PI / 14);
-  figure.style.setProperty('--arm-swing', (wave * 10) + 'deg');
-  figure.style.setProperty('--swing', (wave * 23) + 'deg');
-  figure.style.setProperty('--bend-a', (Math.max(0, wave) * 24) + 'deg');
-  figure.style.setProperty('--bend-b', (Math.max(0, -wave) * 24) + 'deg');
+function openForecastSheet() {
+  document.body.classList.add('homecoming','joined');
+  document.getElementById('access-panel').hidden = false;
+  document.getElementById('form-title').focus({preventScroll:true});
 }
-function meet() {
-  if (document.body.classList.contains('homecoming')) return;
-  figures.forEach(figure => { stride(figure, 0); figure.removeAttribute('tabindex'); });
-  document.body.classList.add('homecoming');
-  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4900;
-  window.setTimeout(async () => {
-    try {
-      const response = await fetch('/api/me', {cache: 'no-store', signal: AbortSignal.timeout(3000)});
-      if (response.ok) {
-        const account = await response.json();
-        window.openWeatherDestination(account.paired ? '/home.html' : '/space.html');
-        return;
-      }
-    } catch { /* Keep the form available. */ }
-    document.body.classList.add('joined');
-    document.getElementById('access-panel').hidden = false;
-    document.getElementById('login-email').focus({preventScroll:true});
-  }, delay);
-}
-
-function sceneX(event) {
-  const svg = bench.querySelector('svg');
-  return new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
-}
-figures.forEach((figure, index) => {
-  const direction = index === 0 ? 1 : -1;
-  const start = index === 0 ? -28 : 32;
-  function reset() {
-    drag = null;
-    figure.style.removeProperty('--start');
-    stride(figure, 0);
-  }
-  figure.addEventListener('pointerdown', event => {
-    if (drag || !event.isPrimary || event.button !== 0 || document.body.classList.contains('homecoming')) return;
-    drag = {id: event.pointerId, origin: sceneX(event), moved: false};
-    figure.setPointerCapture(event.pointerId);
-  });
-  figure.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
-    const delta = sceneX(event) - drag.origin;
-    if (Math.abs(delta) > 3) drag.moved = true;
-    const travel = Math.max(0, Math.min(73, direction * delta));
-    figure.style.setProperty('--start', (start + direction * travel) + 'px');
-    stride(figure, travel);
-    if (travel >= 73) { drag = null; meet(); }
-  });
-  figure.addEventListener('pointerup', event => {
-    if (drag?.id !== event.pointerId) return;
-    reset();
-  });
-  figure.addEventListener('lostpointercapture', event => {
-    if (drag?.id === event.pointerId) reset();
-  });
-  figure.addEventListener('keydown', event => {
-    if (event.key !== (index === 0 ? 'ArrowRight' : 'ArrowLeft')) return;
-    event.preventDefault();
-    const travel = Math.min(73, Math.abs(parseFloat(figure.style.getPropertyValue('--start') || start) - start) + 8);
-    figure.style.setProperty('--start', (start + direction * travel) + 'px');
-    stride(figure, travel);
-    if (travel === 73) meet();
-  });
-  figure.addEventListener('blur', () => { if (!drag) reset(); });
+let checking = false;
+document.addEventListener('couple-meet', async () => {
+  if (checking || !document.getElementById('access-panel').hidden) return;
+  checking = true;
+  try {
+    const response = await fetch('/api/me', {cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if (response.ok) {
+      const account = await response.json();
+      window.openWeatherDestination(account.paired ? '/home.html' : '/space.html');
+      return;
+    }
+    openForecastSheet();
+  } catch { openForecastSheet(); }
+  finally { checking = false; }
 });
-
+if (location.hash === '#forecast-source') {
+  history.replaceState(null,'',location.pathname);
+  openForecastSheet();
+}
+const source = document.getElementById('login-email');
+const accessKey = document.getElementById('login-password');
+function selectStep(second) {
+  source.closest('.field').hidden = second;
+  accessKey.closest('.field').hidden = !second;
+  document.getElementById('forecast-back').hidden = !second;
+  document.getElementById('forecast-next').hidden = second;
+  login.querySelector('[type=submit]').hidden = !second;
+  (second ? accessKey : source).focus();
+}
+function advance() {
+  if (source.reportValidity()) selectStep(true);
+}
+document.getElementById('forecast-next').onclick = advance;
+document.getElementById('forecast-back').onclick = () => selectStep(false);
+source.addEventListener('keydown', e => { if(e.key === 'Enter') {e.preventDefault();advance();} });
 const shoreCouple = document.querySelector('.shore-couple');
 const reflectedCouple = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 reflectedCouple.classList.add('couple-on-water');

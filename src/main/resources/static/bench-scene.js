@@ -192,7 +192,69 @@
   </div>
 `;
   if (!script.hasAttribute('data-partner-scene')) {
-    script.replaceWith(template.content);
+    const bench = template.content.querySelector('.bench-scene');
+    const figures = [...bench.querySelectorAll('.waiting-boy, .waiting-girl')];
+    let drag;
+    function meet() {
+      bench.dispatchEvent(new CustomEvent('couple-meet', {bubbles:true,composed:true}));
+    }
+    bench.addEventListener('reset-couple', () => {
+      drag = null;
+      for (const figure of figures) { figure.style.removeProperty('--start'); stride(figure,0); }
+    });
+    function stride(figure, distance) {
+      const wave = Math.sin(distance * Math.PI / 14);
+      figure.style.setProperty('--arm-swing', (wave * 10) + 'deg');
+      figure.style.setProperty('--swing', (wave * 23) + 'deg');
+      figure.style.setProperty('--bend-a', (Math.max(0, wave) * 24) + 'deg');
+      figure.style.setProperty('--bend-b', (Math.max(0, -wave) * 24) + 'deg');
+    }
+    function sceneX(event) {
+      const svg = bench.querySelector('svg');
+      return new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+    }
+    figures.forEach((figure, index) => {
+      const direction = index === 0 ? 1 : -1;
+      const start = index === 0 ? -28 : 32;
+      function reset() {
+        drag = null;
+        figure.style.removeProperty('--start');
+        stride(figure, 0);
+      }
+      figure.addEventListener('pointerdown', event => {
+        if (drag || !event.isPrimary || event.button !== 0) return;
+        drag = {id: event.pointerId, origin: sceneX(event), moved: false};
+        figure.setPointerCapture(event.pointerId);
+      });
+      figure.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        const delta = sceneX(event) - drag.origin;
+        if (Math.abs(delta) > 3) drag.moved = true;
+        const travel = Math.max(0, Math.min(73, direction * delta));
+        figure.style.setProperty('--start', (start + direction * travel) + 'px');
+        stride(figure, travel);
+        if (travel >= 73) { drag = null; meet(); }
+      });
+      figure.addEventListener('pointerup', event => {
+        if (drag?.id !== event.pointerId) return;
+        reset();
+      });
+      figure.addEventListener('lostpointercapture', event => {
+        if (drag?.id === event.pointerId) reset();
+      });
+      figure.addEventListener('keydown', event => {
+        if (event.key !== (index === 0 ? 'ArrowRight' : 'ArrowLeft')) return;
+        event.preventDefault();
+        const travel = Math.min(73, Math.abs(parseFloat(figure.style.getPropertyValue('--start') || start) - start) + 8);
+        figure.style.setProperty('--start', (start + direction * travel) + 'px');
+        stride(figure, travel);
+        if (travel === 73) meet();
+      });
+      figure.addEventListener('blur', () => { if (!drag) reset(); });
+    });
+
+    if (script.coverHost) script.coverHost.replaceChildren(template.content);
+    else script.replaceWith(template.content);
     return;
   }
 

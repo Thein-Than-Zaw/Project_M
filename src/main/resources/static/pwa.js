@@ -90,54 +90,36 @@ if (pages.includes(location.pathname)) {
   const cover = document.createElement('dialog');
   cover.className = 'weather-cover';
   cover.setAttribute('aria-label','Weather');
-  cover.innerHTML = '<div class="weather-scene"><section class="forecast-board" aria-label="Saved cities"></section><div class="weather-trail"><button aria-label="Move bird right">🐦</button><button aria-label="Move bird left">🐤</button></div></div>';
+  cover.innerHTML = '<div class="weather-scene"><section class="forecast-board" aria-label="Saved cities"></section><div class="cover-couple"></div></div>';
   document.body.append(cover);
-  let mounted = false, active = null, revision = 0;
-  const trail = cover.querySelector('.weather-trail');
-  const birds = [...trail.children];
-  function resetBirds() {
-    active = null;
-    birds.forEach(b => b.style.removeProperty('transform'));
+  let mounted = false, revision = 0;
+  const scene = cover.querySelector('.cover-couple').attachShadow({mode:'open'});
+  scene.innerHTML = '<link rel="stylesheet" href="/stars.css"><link rel="stylesheet" href="/weather.css"><div class="cover-bench"></div>';
+  const sceneScript = document.createElement('script');
+  sceneScript.src = '/bench-scene.js';
+  sceneScript.coverHost = scene.querySelector('.cover-bench');
+  cover.append(sceneScript);
+  function resetCouple() {
+    scene.querySelector('.bench-scene')?.dispatchEvent(new Event('reset-couple'));
   }
   function conceal() {
     revision++;
-    resetBirds();
+    resetCouple();
     if (!cover.open) cover.showModal();
     if (!mounted) { mountWeather(cover.querySelector('.forecast-board')); mounted = true; }
   }
   async function resume() {
     const attempt = ++revision;
-    resetBirds();
+    resetCouple();
     try {
       const res = await fetch('/api/me',{cache:'no-store',signal:AbortSignal.timeout(5000)});
       if (attempt !== revision || document.hidden) return;
-      if (res.status === 401 || res.status === 403) { location.replace('/?expired=1'); return; }
+      if (res.status === 401 || res.status === 403) { location.replace('/#forecast-source'); return; }
       if (!res.ok) return;
       cover.close();
     } catch { /* Allow another gesture when connectivity returns. */ }
   }
-  for (const [i,bird] of birds.entries()) {
-    const sign = i ? -1 : 1;
-    function move(distance) {
-      const limit = trail.clientWidth - birds[0].offsetWidth - birds[1].offsetWidth;
-      const travel = Math.max(0,Math.min(limit,distance));
-      bird.style.transform = 'translateX(' + sign * travel + 'px)';
-      if (limit > 0 && travel >= limit) resume();
-    }
-    bird.onpointerdown = e => {
-      if (active || !e.isPrimary || e.button !== 0) return;
-      resetBirds(); active = {id:e.pointerId,x:e.clientX};
-      bird.setPointerCapture(e.pointerId);
-    };
-    bird.onpointermove = e => { if (active?.id === e.pointerId) move(sign*(e.clientX-active.x)); };
-    bird.onlostpointercapture = () => { if (active) resetBirds(); };
-    bird.onkeydown = e => {
-      if (e.key !== (i ? 'ArrowLeft' : 'ArrowRight')) return;
-      e.preventDefault();
-      const pos = new DOMMatrix(getComputedStyle(bird).transform === 'none' ? undefined : getComputedStyle(bird).transform);
-      move(Math.abs(pos.m41)+12);
-    };
-  }
+  cover.addEventListener('couple-meet',resume);
   cover.oncancel = e => e.preventDefault();
   document.addEventListener('visibilitychange',()=> { if(document.hidden) conceal(); });
   window.addEventListener('pagehide',conceal);

@@ -12,7 +12,19 @@ dialog.weather-cover { position:fixed; inset:0; margin:0; box-sizing:border-box;
 .forecast-city p,.forecast-city small { margin:0; font:14px/1.35 system-ui; }
 .forecast-city small,.forecast-board>a { font:12px/1.35 system-ui; }
 .forecast-board>a { display:inline-block; margin-top:5px; }
-.weather-trail { width:min(78vw,340px); position:relative; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #bccdb88a; }
-.weather-trail button { background:transparent; color:inherit; border:0; padding:0; width:56px; height:60px; font-size:40px; touch-action:none; user-select:none; }
 .joined .sky .forecast-board { display:none }
 @media(max-height:510px) and (orientation:landscape) { .sky .forecast-board { width:36vw; } .sky .bench-scene { left:72%;width:50vw; } }
+
+.cover-couple { display:block; width:min(96%,680px); }
+.cover-bench { position:relative; }
+.cover-bench > :not(.bench-scene) { display:none; }
+.cover-bench .bench-scene { position:relative; inset:auto; transform:none; width:100%; }
+.form-card.forecast-sheet { max-width:370px; border-radius:20px; padding:22px; background:#20394a; color:#fff3dc; }
+.forecast-sheet .moonlit-heading { border-bottom:1px solid #819bab66; padding-bottom:14px; gap:10px; }
+.forecast-sheet .moonlit-heading h2 { font:600 21px/1.3 system-ui; }
+.forecast-symbol { color:#b9dcee; font-size:26px; }
+.forecast-sheet .field { margin:0; padding:10px 0; }
+.forecast-sheet .field input { border:0; border-radius:0; background:transparent; border-bottom:1px solid #9dbac7; box-shadow:none; font-size:16px; }
+.forecast-actions { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:12px; }
+.forecast-actions button { width:auto; min-height:44px; padding:0 16px; border:0; border-radius:12px; background:#c9e1ec; color:#20394a; }
+.forecast-actions #forecast-back { margin-right:auto; color:#d6e4ec; background:transparent; }
