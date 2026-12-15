@@ -1,0 +1,11 @@
+INSERT INTO gift_catalog (code, pack, name, asset_path) VALUES
+('tm-excited', 'tm', 'T & M · Excited', '/stickers/tm/excited.png'),
+('tm-grumpy', 'tm', 'T & M · Grumpy', '/stickers/tm/grumpy.png'),
+('tm-joy', 'tm', 'T & M · Joy', '/stickers/tm/joy.png'),
+('tm-love', 'tm', 'T & M · Love', '/stickers/tm/love.png'),
+('tm-proud', 'tm', 'T & M · Proud', '/stickers/tm/proud.png'),
+('tm-sad', 'tm', 'T & M · Sad', '/stickers/tm/sad.png'),
+('tm-shy', 'tm', 'T & M · Shy', '/stickers/tm/shy.png'),
+('tm-sleepy', 'tm', 'T & M · Sleepy', '/stickers/tm/sleepy.png'),
+('tm-sorry', 'tm', 'T & M · Sorry', '/stickers/tm/sorry.png'),
+('tm-surprise', 'tm', 'T & M · Surprise', '/stickers/tm/surprise.png');
