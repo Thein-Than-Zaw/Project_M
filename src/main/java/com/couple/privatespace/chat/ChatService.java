@@ -51,8 +51,15 @@ public class ChatService {
     public Catalogue gifts(UUID actor,String pack,String q,int offset) {
         var space=active(actor);q=q==null?"":q.strip().toLowerCase(Locale.ROOT);pack=pack==null?"":pack;
         if(offset<0||offset>100000||q.codePointCount(0,q.length())>80||pack.length()>40)throw new ApiFailure(400,"INVALID_GIFT_SEARCH","Choose a valid sticker search.");
+        String characterFilter = switch (pack) {
+            case "tm-t" -> " AND code LIKE 'tm-t-%'";
+            case "tm-m" -> " AND code LIKE 'tm-m-%'";
+            case "tm-couple" -> " AND code NOT LIKE 'tm-t-%' AND code NOT LIKE 'tm-m-%'";
+            default -> "";
+        };
+        if (!characterFilter.isEmpty()) pack = "tm";
         var args=new Object[]{pack,pack,q,q};
-        String where=" WHERE active AND (?='' OR pack=?) AND (?='' OR strpos(lower(name),?)>0)";
+        String where=" WHERE active AND (?='' OR pack=?) AND (?='' OR strpos(lower(name),?)>0)"+characterFilter;
         long total=jdbc.queryForObject("SELECT count(*) FROM gift_catalog"+where,Long.class,args);
         var items=jdbc.query("SELECT code,name,pack,asset_path FROM gift_catalog"+where+" ORDER BY code LIMIT 60 OFFSET ?",
             (r,n)->new Gift(r.getString(1),r.getString(2),r.getString(3),r.getString(4)),pack,pack,q,q,offset);

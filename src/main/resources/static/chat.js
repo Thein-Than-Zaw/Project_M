@@ -15,6 +15,7 @@ let editTarget=null,editVersion=null,editBusy=false;
 let reactionMessageId=null,reactionAnchor=null,reactionHideTimer,contextPoint=null,reactionPersistent=false,reactionSignature=null;
 const reactionChoices=['❤️','😂','😮','😢','👍','🥰'];
 let stickerGroup='';
+let tmFilter='tm-couple';
 let giftOffset=0,giftBefore=null,giftDirection='browse',giftGeneration=0,giftBusy=false,giftHasMore=false,giftSearchTimer;
 let started=false,epoch=0,selfId,partner,timezone='Asia/Yangon',storageKey,live,cursor=0,hasOlder=false,loading=false,resync=false,olderBusy=false,initial=true,renderIdentity='',poll,ackTimer,ackDebounce,syncDebounce,lastAck=0;
 const log=$('#messages'),empty=$('#empty');
@@ -243,6 +244,7 @@ function stickerChoice(item){
         const name=document.createElement('span');name.textContent=item.name;button.append(img,name);button.addEventListener('click',()=>sendSticker(item));return button;
 }
 async function loadGifts(more=false){
+  $('#tm-characters').hidden=giftDirection!=='browse'||stickerGroup!=='tm';
   const emoji=giftDirection==='emoji';$('#emoji-picker').hidden=!emoji;$('#gift-grid').hidden=emoji;$('#gift-browse .gift-tools').hidden=emoji;$('#gift-browse .gift-actions').hidden=emoji;$('#gift-browse .gift-credit').hidden=emoji;$('#gift-search-fields').hidden=emoji;if(emoji){giftGeneration++;giftBusy=false;giftHasMore=false;$('#gift-status').textContent='';return;}
   const generation=++giftGeneration;giftBusy=true;$('#gift-more').disabled=true;$('#gift-error').textContent='';$('#gift-status').textContent='Loading stickers…';
   if(!more){giftHasMore=false;giftOffset=0;giftBefore=null;$('#gift-grid').replaceChildren();}
@@ -250,7 +252,8 @@ async function loadGifts(more=false){
   try{
     const recentOnly=stickerGroup==='recent';
     const search=$('#gift-search').value.trim();
-    const params=new URLSearchParams({pack:recentOnly?'':stickerGroup,q:recentOnly?'':search,offset:String(giftOffset)});
+    const pack=stickerGroup==='tm'?tmFilter:stickerGroup;
+    const params=new URLSearchParams({pack:recentOnly?'':pack,q:recentOnly?'':search,offset:String(giftOffset)});
     const path=giftDirection==='browse'?`/api/gifts?${params}`:`/api/gifts/history?direction=${giftDirection}${giftBefore?`&before=${giftBefore}`:''}`;
     const page=await get(path);if(generation!==giftGeneration)return;
     let items=page.items;
@@ -288,6 +291,11 @@ for(const button of $$('[data-gift-direction]'))button.addEventListener('click',
 for(const button of $$('[data-sticker-group]'))button.addEventListener('click',()=>{
   stickerGroup=button.dataset.stickerGroup;
   for(const choice of $$('[data-sticker-group]'))choice.setAttribute('aria-pressed',String(choice===button));
+  loadGifts();
+});
+for(const button of $$('[data-tm-filter]'))button.addEventListener('click',()=>{
+  tmFilter=button.dataset.tmFilter;
+  for(const choice of $$('[data-tm-filter]'))choice.setAttribute('aria-pressed',String(choice===button));
   loadGifts();
 });
 $('#gift-search').addEventListener('input',()=>{clearTimeout(giftSearchTimer);giftSearchTimer=setTimeout(()=>loadGifts(),250);});
