@@ -222,3 +222,9 @@ body:not(.still-stickers) .gift-bubble > img:not([hidden]) + strong { display: n
 .gift-grid > h3 { grid-column: 1/-1; margin: 8px 0 0; font-size: 14px; }
 .gift-grid .sticker-choice { background: transparent; border: 0; min-height: 72px; }
 .gift-grid .sticker-choice:is(:hover,:focus-visible) { background: #304757; }
+
+.messages .gift-bubble > img {
+  width: clamp(88px, 12vw, 112px);
+  height: auto;
+  aspect-ratio: 1;
+}
