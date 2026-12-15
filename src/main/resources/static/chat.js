@@ -15,7 +15,7 @@ let editTarget=null,editVersion=null,editBusy=false;
 let reactionMessageId=null,reactionAnchor=null,reactionHideTimer,contextPoint=null,reactionPersistent=false,reactionSignature=null;
 const reactionChoices=['❤️','😂','😮','😢','👍','🥰'];
 let stickerGroup='';
-let selectedGift=null,giftOffset=0,giftBefore=null,giftDirection='browse',giftGeneration=0,giftBusy=false,giftHasMore=false,giftSearchTimer;
+let giftOffset=0,giftBefore=null,giftDirection='browse',giftGeneration=0,giftBusy=false,giftHasMore=false,giftSearchTimer;
 let started=false,epoch=0,selfId,partner,timezone='Asia/Yangon',storageKey,live,cursor=0,hasOlder=false,loading=false,resync=false,olderBusy=false,initial=true,renderIdentity='',poll,ackTimer,ackDebounce,syncDebounce,lastAck=0;
 const log=$('#messages'),empty=$('#empty');
 function showError(text){$('#error').textContent=text;$('#error').hidden=false;$('#retry-load').hidden=false;}
@@ -236,14 +236,11 @@ $('#logout').addEventListener('click',async()=>{
   try{const c=await(await fetch('/api/csrf',{cache:'no-store',signal:AbortSignal.timeout(10000)})).json(),r=await fetch('/api/auth/logout',{method:'POST',headers:{[c.headerName]:c.token},signal:AbortSignal.timeout(10000)});if(!r.ok&&r.status!==401)throw new Error('logout');clearOutbox();live?.stop();location.replace('/?signedout=1');}
   catch{showError('Sign out could not be confirmed. Check your connection and try again.');$('#logout').disabled=false;}
 });
-// DEV-06 / F05: explicit preview/confirm, never create a message when choosing or cancelling.
-function resetGiftPreview(){selectedGift=null;$('#gift-preview').hidden=true;$('#gift-browse').hidden=false;$('#gift-note').value='';$('#gift-note-count').textContent='0 / 500';$('#gift-error').textContent='';}
-function openGifts(direction='browse'){if(!started||!selfId)return;giftDirection=direction;resetGiftPreview();for(const tab of $$('[data-gift-direction]'))tab.setAttribute('aria-pressed',String(tab.dataset.giftDirection===direction));$('#gifts-dialog').showModal();$('#emoji-toggle').setAttribute('aria-expanded','true');loadGifts();}
-function chooseGift(gift){selectedGift=gift;$('#gift-browse').hidden=true;$('#gift-preview').hidden=false;$('#gift-preview-name').textContent=gift.name;$('#gift-preview-partner').textContent=`A little surprise for ${partner.displayName}`;$('#gift-preview-image').src=gift.assetPath;$('#gift-preview-image').alt=gift.name;$('#gift-preview-image').hidden=false;$('#gift-note').focus();}
+function openGifts(direction='browse'){if(!started||!selfId)return;giftDirection=direction;for(const tab of $$('[data-gift-direction]'))tab.setAttribute('aria-pressed',String(tab.dataset.giftDirection===direction));$('#gifts-dialog').showModal();$('#emoji-toggle').setAttribute('aria-expanded','true');loadGifts();}
 function stickerChoice(item){
-        const button=document.createElement('button');button.type='button';button.className='sticker-choice';button.setAttribute('aria-label',`Preview ${item.name}`);
+        const button=document.createElement('button');button.type='button';button.className='sticker-choice';button.setAttribute('aria-label',`Send ${item.name}`);
         const img=document.createElement('img');img.src=item.assetPath;img.alt='';img.width=80;img.height=80;img.loading='lazy';img.addEventListener('error',()=>{img.hidden=true;});
-        const name=document.createElement('span');name.textContent=item.name;button.append(img,name);button.addEventListener('click',()=>chooseGift(item));return button;
+        const name=document.createElement('span');name.textContent=item.name;button.append(img,name);button.addEventListener('click',()=>sendSticker(item));return button;
 }
 async function loadGifts(more=false){
   const emoji=giftDirection==='emoji';$('#emoji-picker').hidden=!emoji;$('#gift-grid').hidden=emoji;$('#gift-browse .gift-tools').hidden=emoji;$('#gift-browse .gift-actions').hidden=emoji;$('#gift-browse .gift-credit').hidden=emoji;$('#gift-search-fields').hidden=emoji;if(emoji){giftGeneration++;giftBusy=false;giftHasMore=false;$('#gift-status').textContent='';return;}
@@ -274,23 +271,20 @@ async function loadGifts(more=false){
       }
     }
     $('#gift-grid').append(fragment);giftOffset+=page.items.length;if(page.items.length)giftBefore=page.items.at(-1).sequence;
-    giftHasMore=page.hasMore && !(giftDirection==='browse' && recentOnly);$('#gift-more').hidden=true;$('#gift-status').textContent=giftDirection==='browse'?(recentOnly?(items.length?'Recently used stickers':search?'No matching recent stickers.':'Send a sticker and it will appear here.'):`${page.total} stickers · choose one to preview`):(page.items.length||more?'Your saved stickers.':'No stickers here yet. Choose one from Browse.');
+    giftHasMore=page.hasMore && !(giftDirection==='browse' && recentOnly);$('#gift-more').hidden=true;$('#gift-status').textContent=giftDirection==='browse'?(recentOnly?(items.length?'Recently used stickers':search?'No matching recent stickers.':'Send a sticker and it will appear here.'):`${page.total} stickers · tap to send`):(page.items.length||more?'Your saved stickers.':'No stickers here yet. Choose one from Browse.');
   }catch(error){if(generation===giftGeneration){$('#gift-error').textContent=error.message;giftHasMore=false;$('#gift-more').hidden=false;$('#gift-status').textContent='Stickers could not be loaded.';}}
   finally{if(generation===giftGeneration){giftBusy=false;$('#gift-more').disabled=false;requestAnimationFrame(autoLoadStickers);}}
 }
 $('#gift-sidebar').addEventListener('click',event=>{event.preventDefault();openGifts();});
-$('#gifts-close').addEventListener('click',()=>$('#gifts-dialog').close());$('#gift-cancel').addEventListener('click',()=>{resetGiftPreview();$('#gift-search').focus();});
-$('#gifts-dialog').addEventListener('close',()=>{giftGeneration++;resetGiftPreview();$('#emoji-toggle').setAttribute('aria-expanded','false');});
-$('#gift-preview-image').addEventListener('error',()=>{$('#gift-preview-image').hidden=true;});
-$('#gift-note').addEventListener('input',()=>{$('#gift-note-count').textContent=`${Array.from($('#gift-note').value).length} / 500`;});
-$('#gift-confirm').addEventListener('click',()=>{
-  if(!selectedGift)return;const body=$('#gift-note').value;
-  if(Array.from(body).length>500){$('#gift-error').textContent='Keep your note within 500 characters.';$('#gift-note').focus();return;}
+$('#gifts-close').addEventListener('click',()=>$('#gifts-dialog').close());
+$('#gifts-dialog').addEventListener('close',()=>{giftGeneration++;$('#emoji-toggle').setAttribute('aria-expanded','false');});
+function sendSticker(gift){
+  if(!$('#gifts-dialog').open)return;
   if(pending.size>=50){$('#gift-error').textContent='Reconnect and send your pending messages before adding more.';return;}
-  const item={clientMessageId:crypto.randomUUID(),type:'GIFT',giftCode:selectedGift.code,giftName:selectedGift.name,giftAssetPath:selectedGift.assetPath,body,replyToId:replyTargetId,state:'Queued',retryable:true};
+  const item={clientMessageId:crypto.randomUUID(),type:'GIFT',giftCode:gift.code,giftName:gift.name,giftAssetPath:gift.assetPath,body:'',replyToId:replyTargetId,state:'Queued',retryable:true};
   pending.set(item.clientMessageId,item);persist();replyTargetId=null;renderReplyDraft();$('#gifts-dialog').close();$('#gift-notice').textContent='Your sticker is waiting for confirmation.';transmit(item);render('bottom');
-});
-for(const button of $$('[data-gift-direction]'))button.addEventListener('click',()=>{giftDirection=button.dataset.giftDirection;for(const tab of $$('[data-gift-direction]'))tab.setAttribute('aria-pressed',String(tab===button));resetGiftPreview();loadGifts();});
+}
+for(const button of $$('[data-gift-direction]'))button.addEventListener('click',()=>{giftDirection=button.dataset.giftDirection;for(const tab of $$('[data-gift-direction]'))tab.setAttribute('aria-pressed',String(tab===button));loadGifts();});
 for(const button of $$('[data-sticker-group]'))button.addEventListener('click',()=>{
   stickerGroup=button.dataset.stickerGroup;
   for(const choice of $$('[data-sticker-group]'))choice.setAttribute('aria-pressed',String(choice===button));
@@ -366,7 +360,7 @@ function resizeChatViewport(){const view=window.visualViewport;document.document
 window.visualViewport?.addEventListener('resize',resizeChatViewport);window.visualViewport?.addEventListener('scroll',resizeChatViewport);window.addEventListener('resize',resizeChatViewport);resizeChatViewport();updateCount();
 function insideMessageMenu(event){const panel=$('#message-actions'),rect=panel.getBoundingClientRect();return panel.contains(event.target)&&event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;}
 $('#message-actions').addEventListener('contextmenu',event=>event.preventDefault());
-function autoLoadStickers(){const dialog=$('#gifts-dialog');if(dialog.open&&!selectedGift&&giftDirection!=='emoji'&&giftHasMore&&!giftBusy&&dialog.scrollHeight-dialog.scrollTop-dialog.clientHeight<140)loadGifts(true);}
+function autoLoadStickers(){const dialog=$('#gifts-dialog');if(dialog.open&&giftDirection!=='emoji'&&giftHasMore&&!giftBusy&&dialog.scrollHeight-dialog.scrollTop-dialog.clientHeight<140)loadGifts(true);}
 $('#gifts-dialog').addEventListener('scroll',autoLoadStickers,{passive:true});
 document.addEventListener('partner-activity',event=>{partnerActivity=event.detail;if(started)$('#connection').textContent=partnerActivity?activityText(partnerActivity):'Status unavailable';});
 function renderSilence(){const muted=notificationSounds.muted,button=$('#chat-silence');button.setAttribute('aria-pressed',String(muted));button.setAttribute('aria-label',muted?'Unmute notification sounds':'Mute notification sounds');button.title=muted?'Unmute notification sounds':'Mute notification sounds';button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(muted?'<path d="m3 3 18 18M9 4a6 6 0 0 1 9 5v4M6 6a6 6 0 0 0 0 3c0 6-3 6-3 8h14M10 21h4"/>':'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>')+'</svg>';}
