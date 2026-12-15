@@ -1,0 +1,11 @@
+.scene-clock, .scene-clock .sky {
+  height: 100%;
+  min-height: 0;
+}
+.scene-clock .moonlit-horizon {
+  --moon-size: 22px;
+}
+.scene-clock .bench-scene {
+  width: min(90%, 158px);
+  bottom: 4%;
+}

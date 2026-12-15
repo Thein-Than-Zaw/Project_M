@@ -1,4 +1,4 @@
-:root[data-daylight="morning"] {
+:is(:root, .scene-clock)[data-daylight="morning"] {
   --sky-top: #355969;
   --sky-horizon: #98805b;
   --day-panel: #273e44;
@@ -6,7 +6,7 @@
   --day-sun: #ffdfaa;
   --day-stars: .22;
 }
-:root[data-daylight="afternoon"] {
+:is(:root, .scene-clock)[data-daylight="afternoon"] {
   --sky-top: #315f80;
   --sky-horizon: #689ba6;
   --day-panel: #233e50;
@@ -14,7 +14,7 @@
   --day-sun: #fff0c6;
   --day-stars: .12;
 }
-:root[data-daylight="evening"] {
+:is(:root, .scene-clock)[data-daylight="evening"] {
   --sky-top: #343e60;
   --sky-horizon: #a26c42;
   --day-panel: #373748;
@@ -22,7 +22,7 @@
   --day-sun: #f2bb78;
   --day-stars: .56;
 }
-:root:is([data-daylight="morning"],[data-daylight="afternoon"],[data-daylight="evening"]) {
+:is(:root, .scene-clock):is([data-daylight="morning"],[data-daylight="afternoon"],[data-daylight="evening"]) {
   & body, & .auth-layout, & .joined .auth-layout {
     background-color: var(--day-edge);
     background-image: radial-gradient(ellipse at 85% 0%, var(--sky-top), transparent 72%);
@@ -46,15 +46,15 @@
   & .meteor, & .reflected-meteor { visibility: hidden; }
 }
 
-:root[data-daylight="morning"] {
+:is(:root, .scene-clock)[data-daylight="morning"] {
   --solar-x: 23%; --solar-y: 62%; --arrival: 12px;
   --sky-band: #9aaea6; --horizon-light: #f0ce91; --sun-edge: #f8c478;
 }
-:root[data-daylight="evening"] {
+:is(:root, .scene-clock)[data-daylight="evening"] {
   --solar-x: 77%; --solar-y: 71%; --arrival: -12px;
   --sky-band: #827466; --horizon-light: #d69756; --sun-edge: #ed9d55;
 }
-:root:is([data-daylight="morning"],[data-daylight="evening"]) {
+:is(:root, .scene-clock):is([data-daylight="morning"],[data-daylight="evening"]) {
   & :is(.sky,.conversation,.together-card.landscape) {
     background: radial-gradient(ellipse at var(--solar-x) var(--solar-y), #ffdc992e, transparent 38%),
       linear-gradient(180deg, var(--sky-top), var(--sky-band) 52%, var(--horizon-light) 79%, var(--day-edge));
@@ -71,8 +71,8 @@
   & .ringed-planet { visibility: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:is([data-daylight="morning"],[data-daylight="evening"]) :is(.moon-scene,.together-card .sun),
-  :root:is([data-daylight="morning"],[data-daylight="evening"]) .conversation::after {
+  :is(:root, .scene-clock):is([data-daylight="morning"],[data-daylight="evening"]) :is(.moon-scene,.together-card .sun),
+  :is(:root, .scene-clock):is([data-daylight="morning"],[data-daylight="evening"]) .conversation::after {
     animation: sun-arrival 5s ease-out both;
   }
   @keyframes sun-arrival { from { margin-top: var(--arrival); } to { margin-top: 0; } }
@@ -103,10 +103,10 @@
   box-shadow: inset var(--rim-offset) 0 2.5px var(--rim-light);
 }
 
-:root:is([data-daylight="morning"], [data-daylight="afternoon"], [data-daylight="evening"]) .shore-fireflies {
+:is(:root, .scene-clock):is([data-daylight="morning"], [data-daylight="afternoon"], [data-daylight="evening"]) .shore-fireflies {
   display: none;
 }
-:root:is([data-daylight="morning"], [data-daylight="afternoon"], [data-daylight="evening"]) .amber-cast {
+:is(:root, .scene-clock):is([data-daylight="morning"], [data-daylight="afternoon"], [data-daylight="evening"]) .amber-cast {
   animation: none;
   stop-color: #101a26;
 }
@@ -119,9 +119,9 @@
 .chat-starlight i { filter: opacity(var(--sky-stars, 1)); }
 .galactic-reflection { opacity: calc(.38 * var(--sky-stars, 1)); }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-daylight="evening"] :is(.star-field, .galactic-reflection, .distant-stars, .login-night use[href="#milky-way"]),
-  :root[data-daylight="evening"] :is(.sky, .chat-starlight)::before { transition: opacity 2s ease; }
-  :root[data-daylight="evening"] .chat-starlight i { transition: filter 2s ease; }
+  :is(:root, .scene-clock)[data-daylight="evening"] :is(.star-field, .galactic-reflection, .distant-stars, .login-night use[href="#milky-way"]),
+  :is(:root, .scene-clock)[data-daylight="evening"] :is(.sky, .chat-starlight)::before { transition: opacity 2s ease; }
+  :is(:root, .scene-clock)[data-daylight="evening"] .chat-starlight i { transition: filter 2s ease; }
 }
 
 .sky-token {
@@ -135,4 +135,4 @@
 [data-daylight="afternoon"] .token-noon,
 [data-daylight="evening"] .token-dusk,
 [data-daylight="night"] .token-night,
-:root:not([data-daylight]) .token-night { display: inline; }
+:is(:root, .scene-clock):not([data-daylight]) .token-night { display: inline; }

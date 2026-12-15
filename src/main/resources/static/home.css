@@ -34,3 +34,37 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}.avatar,.initials span{ove
 
 /* ACCOUNT-01: accessible, bounded account settings on phone and laptop. */
 .account-card{max-width:620px;padding:28px}.account-card h2{font-size:28px}.account-card>p{font-size:13px;line-height:1.7;color:#eacb91}.account-card .field{margin:18px 0}.account-card .field label{display:block;margin-bottom:7px;font-size:13px}.account-card input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:12px;border:1px solid #657f8b;border-radius:10px;font-size:16px;background:#1c3040;color:#eacb91}.account-card small{display:block;margin-top:7px;font-size:11px;color:#eacb91}.account-actions{display:flex;flex-wrap:wrap;gap:8px}.account-card button{min-height:44px}.account-card [aria-invalid=true]{border-color:#d8ba83}.account-card .field-error{font-size:13px}.account-card .field-error:empty{display:none}@media(max-width:600px){.account-card{padding:20px 16px}.account-card h2{font-size:25px}.account-actions>button{flex:1 1 auto}}
+
+#view-home .home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #b891695c;
+  border-radius: 999px;
+  background: #332e30;
+  color: #ffdbac;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.home-link::after {
+  content: "";
+  width: .45em;
+  height: .45em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+#view-home .home-link:is(:hover, :focus-visible) {
+  background: #493b35;
+  border-color: #d5ab7f;
+}
+#view-home .home-link:focus-visible {
+  outline: 2px solid #ffdbac;
+  outline-offset: 3px;
+}
+#view-home .section-heading { flex-wrap: wrap; }
