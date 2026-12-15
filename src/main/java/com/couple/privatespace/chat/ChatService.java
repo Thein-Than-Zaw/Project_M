@@ -41,7 +41,7 @@ public class ChatService {
     public record Snapshot(List<Message> items,List<UUID> removedIds) { }
     public record React(String emoji) { }
     public record Gift(String code,String name,String pack,String assetPath) { }
-    public record Catalogue(List<Gift> items,List<String> packs,long total,boolean hasMore) { }
+    public record Catalogue(List<Gift> items,List<String> packs,List<Gift> recent,long total,boolean hasMore) { }
     public record GiftHistory(List<Message> items,boolean hasMore) { }
     public record Ack(List<UUID> messageIds) { }
     public record Changed(List<UUID> members,String type,Message message,List<Receipt> receipts) { }
@@ -49,14 +49,24 @@ public class ChatService {
     /** DEV-06 GIFT-01/03: only bundled catalogue assets, actor's active space, bounded queries. */
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Catalogue gifts(UUID actor,String pack,String q,int offset) {
-        active(actor);q=q==null?"":q.strip().toLowerCase(Locale.ROOT);pack=pack==null?"":pack;
+        var space=active(actor);q=q==null?"":q.strip().toLowerCase(Locale.ROOT);pack=pack==null?"":pack;
         if(offset<0||offset>100000||q.codePointCount(0,q.length())>80||pack.length()>40)throw new ApiFailure(400,"INVALID_GIFT_SEARCH","Choose a valid sticker search.");
         var args=new Object[]{pack,pack,q,q};
         String where=" WHERE active AND (?='' OR pack=?) AND (?='' OR strpos(lower(name),?)>0)";
         long total=jdbc.queryForObject("SELECT count(*) FROM gift_catalog"+where,Long.class,args);
         var items=jdbc.query("SELECT code,name,pack,asset_path FROM gift_catalog"+where+" ORDER BY code LIMIT 60 OFFSET ?",
             (r,n)->new Gift(r.getString(1),r.getString(2),r.getString(3),r.getString(4)),pack,pack,q,q,offset);
-        return new Catalogue(items,jdbc.queryForList("SELECT DISTINCT pack FROM gift_catalog WHERE active ORDER BY pack",String.class),total,offset+items.size()<total);
+        List<Gift> recent = List.of();
+        if (offset == 0 && pack.isEmpty() && q.isEmpty()) {
+            recent = jdbc.query("""
+                SELECT g.code, g.name, g.pack, g.asset_path
+                FROM gift_catalog g JOIN chat_message m ON m.gift_code = g.code
+                WHERE g.active AND m.space_id = ? AND m.sender_id = ? AND m.deleted_at IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM chat_message_hidden h WHERE h.message_id = m.id AND h.user_id = ?)
+                GROUP BY g.code ORDER BY max(m.sequence) DESC LIMIT 12
+                """, (r,n)->new Gift(r.getString(1),r.getString(2),r.getString(3),r.getString(4)),space.id(),actor,actor);
+        }
+        return new Catalogue(items,jdbc.queryForList("SELECT DISTINCT pack FROM gift_catalog WHERE active ORDER BY pack",String.class),recent,total,offset+items.size()<total);
     }
     @Transactional(readOnly=true)
     public GiftHistory giftHistory(UUID actor,String direction,Long before) {

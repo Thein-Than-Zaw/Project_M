@@ -14,6 +14,7 @@ let partnerActivity=null;
 let editTarget=null,editVersion=null,editBusy=false;
 let reactionMessageId=null,reactionAnchor=null,reactionHideTimer,contextPoint=null,reactionPersistent=false,reactionSignature=null;
 const reactionChoices=['❤️','😂','😮','😢','👍','🥰'];
+let stickerGroup='';
 let selectedGift=null,giftOffset=0,giftBefore=null,giftDirection='browse',giftGeneration=0,giftBusy=false,giftHasMore=false,giftSearchTimer;
 let started=false,epoch=0,selfId,partner,timezone='Asia/Yangon',storageKey,live,cursor=0,hasOlder=false,loading=false,resync=false,olderBusy=false,initial=true,renderIdentity='',poll,ackTimer,ackDebounce,syncDebounce,lastAck=0;
 const log=$('#messages'),empty=$('#empty');
@@ -216,7 +217,7 @@ $('#composer').addEventListener('submit',event=>{
 function updateCount(){resizeComposer();composeControls();$('#character-count').hidden=Array.from($('#message-body').value).length<3800;$('#character-count').textContent=`${Array.from($('#message-body').value).length.toLocaleString()} / 4,000`;}
 $('#message-body').addEventListener('input',updateCount);
 $('#message-body').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('#composer').requestSubmit();}});
-$('#emoji-toggle').addEventListener('click',()=>openGifts('emoji'));
+$('#emoji-toggle').addEventListener('click',()=>openGifts());
 for(const button of $$('#emoji-picker button'))button.addEventListener('click',()=>{const input=$('#message-body');input.setRangeText(button.textContent,input.selectionStart,input.selectionEnd,'end');$('#gifts-dialog').close();input.focus();updateCount();});
 async function loadEarlier(){
   if(olderBusy||!hasOlder||!records.size||!started)return;olderBusy=true;const generation=epoch;$('#older').hidden=true;$('#older-status').textContent='Loading earlier messages…';$('#older-status').classList.add('is-loading');
@@ -239,27 +240,41 @@ $('#logout').addEventListener('click',async()=>{
 function resetGiftPreview(){selectedGift=null;$('#gift-preview').hidden=true;$('#gift-browse').hidden=false;$('#gift-note').value='';$('#gift-note-count').textContent='0 / 500';$('#gift-error').textContent='';}
 function openGifts(direction='browse'){if(!started||!selfId)return;giftDirection=direction;resetGiftPreview();for(const tab of $$('[data-gift-direction]'))tab.setAttribute('aria-pressed',String(tab.dataset.giftDirection===direction));$('#gifts-dialog').showModal();$('#emoji-toggle').setAttribute('aria-expanded','true');loadGifts();}
 function chooseGift(gift){selectedGift=gift;$('#gift-browse').hidden=true;$('#gift-preview').hidden=false;$('#gift-preview-name').textContent=gift.name;$('#gift-preview-partner').textContent=`A little surprise for ${partner.displayName}`;$('#gift-preview-image').src=gift.assetPath;$('#gift-preview-image').alt=gift.name;$('#gift-preview-image').hidden=false;$('#gift-note').focus();}
+function stickerChoice(item){
+        const button=document.createElement('button');button.type='button';button.className='sticker-choice';button.setAttribute('aria-label',`Preview ${item.name}`);
+        const img=document.createElement('img');img.src=item.assetPath;img.alt='';img.width=80;img.height=80;img.loading='lazy';img.addEventListener('error',()=>{img.hidden=true;});
+        const name=document.createElement('span');name.textContent=item.name;button.append(img,name);button.addEventListener('click',()=>chooseGift(item));return button;
+}
 async function loadGifts(more=false){
   const emoji=giftDirection==='emoji';$('#emoji-picker').hidden=!emoji;$('#gift-grid').hidden=emoji;$('#gift-browse .gift-tools').hidden=emoji;$('#gift-browse .gift-actions').hidden=emoji;$('#gift-browse .gift-credit').hidden=emoji;$('#gift-search-fields').hidden=emoji;if(emoji){giftGeneration++;giftBusy=false;giftHasMore=false;$('#gift-status').textContent='';return;}
   const generation=++giftGeneration;giftBusy=true;$('#gift-more').disabled=true;$('#gift-error').textContent='';$('#gift-status').textContent='Loading stickers…';
   if(!more){giftHasMore=false;giftOffset=0;giftBefore=null;$('#gift-grid').replaceChildren();}
   $('#gift-search-fields').hidden=giftDirection!=='browse';$('#gift-more').hidden=true;
   try{
-    const path=giftDirection==='browse'?`/api/gifts?pack=${encodeURIComponent($('#gift-pack').value)}&q=${encodeURIComponent($('#gift-search').value)}&offset=${giftOffset}`:`/api/gifts/history?direction=${giftDirection}${giftBefore?`&before=${giftBefore}`:''}`;
+    const recentOnly=stickerGroup==='recent';
+    const search=$('#gift-search').value.trim();
+    const params=new URLSearchParams({pack:recentOnly?'':stickerGroup,q:recentOnly?'':search,offset:String(giftOffset)});
+    const path=giftDirection==='browse'?`/api/gifts?${params}`:`/api/gifts/history?direction=${giftDirection}${giftBefore?`&before=${giftBefore}`:''}`;
     const page=await get(path);if(generation!==giftGeneration)return;
-    if(page.packs){const select=$('#gift-pack'),previous=select.value;select.replaceChildren(new Option('All packs',''),...page.packs.map(p=>new Option(p==='blobfox'?'Blobfox · foxes':p==='bunhd'?'BunHD · bunnies':p==='mochi'?'Mochi · little bunny':p==='neocat'?'Neocat · cats':p==='noto'?'Animated Noto Emoji':p,p)));select.value=previous;}
+    let items=page.items;
+    if(giftDirection==='browse' && recentOnly){
+      items=page.recent.filter(item=>item.name.toLowerCase().includes(search.toLowerCase()));
+    }
     const fragment=document.createDocumentFragment();
-    for(const item of page.items){
+    if(giftDirection==='browse' && !stickerGroup && !search && !more && page.recent.length){
+      const heading=document.createElement('h3');heading.textContent='Recently used';fragment.append(heading);
+      for(const item of page.recent)fragment.append(stickerChoice(item));
+      const all=document.createElement('h3');all.textContent='All stickers';fragment.append(all);
+    }
+    for(const item of items){
       if(giftDirection==='browse'){
-        const button=document.createElement('button');button.type='button';button.className='sticker-choice';button.setAttribute('aria-label',`Preview ${item.name}`);
-        const img=document.createElement('img');img.src=item.assetPath;img.alt='';img.width=80;img.height=80;img.loading='lazy';img.addEventListener('error',()=>{img.hidden=true;});
-        const name=document.createElement('span');name.textContent=item.name;button.append(img,name);button.addEventListener('click',()=>chooseGift(item));fragment.append(button);
+        fragment.append(stickerChoice(item));
       }else{
         const card=document.createElement('article');card.className='gift-history-card';card.append(messageBubble(item));const who=document.createElement('p');who.className='gift-history-meta';who.textContent=`${item.senderId===selfId?'You':partner.displayName} · ${date(item.createdAt)} · ${time(item.createdAt)}`;card.append(who);fragment.append(card);
       }
     }
     $('#gift-grid').append(fragment);giftOffset+=page.items.length;if(page.items.length)giftBefore=page.items.at(-1).sequence;
-    giftHasMore=page.hasMore;$('#gift-more').hidden=true;$('#gift-status').textContent=giftDirection==='browse'?`${page.total} stickers · choose one to preview`:(page.items.length||more?'Your saved stickers.':'No stickers here yet. Choose one from Browse.');
+    giftHasMore=page.hasMore && !(giftDirection==='browse' && recentOnly);$('#gift-more').hidden=true;$('#gift-status').textContent=giftDirection==='browse'?(recentOnly?(items.length?'Recently used stickers':search?'No matching recent stickers.':'Send a sticker and it will appear here.'):`${page.total} stickers · choose one to preview`):(page.items.length||more?'Your saved stickers.':'No stickers here yet. Choose one from Browse.');
   }catch(error){if(generation===giftGeneration){$('#gift-error').textContent=error.message;giftHasMore=false;$('#gift-more').hidden=false;$('#gift-status').textContent='Stickers could not be loaded.';}}
   finally{if(generation===giftGeneration){giftBusy=false;$('#gift-more').disabled=false;requestAnimationFrame(autoLoadStickers);}}
 }
@@ -276,7 +291,12 @@ $('#gift-confirm').addEventListener('click',()=>{
   pending.set(item.clientMessageId,item);persist();replyTargetId=null;renderReplyDraft();$('#gifts-dialog').close();$('#gift-notice').textContent='Your sticker is waiting for confirmation.';transmit(item);render('bottom');
 });
 for(const button of $$('[data-gift-direction]'))button.addEventListener('click',()=>{giftDirection=button.dataset.giftDirection;for(const tab of $$('[data-gift-direction]'))tab.setAttribute('aria-pressed',String(tab===button));resetGiftPreview();loadGifts();});
-$('#gift-pack').addEventListener('change',()=>loadGifts());$('#gift-search').addEventListener('input',()=>{clearTimeout(giftSearchTimer);giftSearchTimer=setTimeout(()=>loadGifts(),250);});
+for(const button of $$('[data-sticker-group]'))button.addEventListener('click',()=>{
+  stickerGroup=button.dataset.stickerGroup;
+  for(const choice of $$('[data-sticker-group]'))choice.setAttribute('aria-pressed',String(choice===button));
+  loadGifts();
+});
+$('#gift-search').addEventListener('input',()=>{clearTimeout(giftSearchTimer);giftSearchTimer=setTimeout(()=>loadGifts(),250);});
 $('#gift-reload').addEventListener('click',()=>loadGifts());$('#gift-more').addEventListener('click',()=>{if(!giftBusy)loadGifts(true);});
 $('#animation-toggle').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animationPreference(){document.body.classList.toggle('still-stickers',!$('#animation-toggle').checked);}

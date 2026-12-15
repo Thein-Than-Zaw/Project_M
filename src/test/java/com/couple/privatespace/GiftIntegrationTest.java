@@ -28,9 +28,9 @@ class GiftIntegrationTest {
         assertEquals(401,f.transport.new Browser().get("/api/gifts").statusCode());
         assertEquals(401,f.transport.new Browser().get("/stickers/blobfox/blobfox.png").statusCode());
         var response=f.a.get("/api/gifts");assertEquals(200,response.statusCode());var page=f.transport.tree(response);
-        assertEquals(385,page.get("total").asInt());assertEquals(60,page.get("items").size());assertTrue(page.get("hasMore").asBoolean());assertEquals(5,page.get("packs").size());
-        var second=f.transport.tree(f.a.get("/api/gifts?offset=60"));assertNotEquals(page.get("items").get(0).get("code"),second.get("items").get(0).get("code"));
-        var found=f.transport.tree(f.b.get("/api/gifts?pack=bunhd&q=heart"));assertTrue(found.get("items").size()>0);for(var item:found.get("items")){assertEquals("bunhd",item.get("pack").asText());assertTrue(item.get("name").asText().toLowerCase(Locale.ROOT).contains("heart"));assertEquals(200,f.b.get(item.get("assetPath").asText()).statusCode());}
+        assertEquals(16,page.get("total").asInt());assertEquals(16,page.get("items").size());assertFalse(page.get("hasMore").asBoolean());assertEquals(4,page.get("packs").size());
+        var second=f.transport.tree(f.a.get("/api/gifts?offset=60"));assertEquals(0,second.get("items").size());
+        var found=f.transport.tree(f.b.get("/api/gifts?pack=love&q=heart"));assertTrue(found.get("items").size()>0);for(var item:found.get("items")){assertEquals("love",item.get("pack").asText());assertTrue(item.get("name").asText().toLowerCase(Locale.ROOT).contains("heart"));assertEquals(200,f.b.get(item.get("assetPath").asText()).statusCode());}
         assertEquals(400,f.a.get("/api/gifts?offset=-1").statusCode());assertEquals(400,f.a.get("/api/gifts?q="+"x".repeat(81)).statusCode());
         assertEquals(0,f.history(f.b,"").get("unreadCount").asInt());assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM chat_message",Integer.class));
         jdbc.update("DELETE FROM couple_membership WHERE user_id=?",f.bId);assertEquals(403,f.b.get("/api/gifts").statusCode());assertEquals(403,f.b.get("/api/gifts/history").statusCode());
@@ -41,6 +41,8 @@ class GiftIntegrationTest {
         try(var a=f.socket(f.a,f.prefix+"a@example.invalid");var b=f.socket(f.b,f.prefix+"b@example.invalid")){
             gift(a,key,note);var sent=f.frame(a,"chat.sent").get("message");var received=f.frame(b,"message.created");
             assertEquals("You received a little gift.",received.get("notification").asText());assertEquals(sent,received.get("message"));assertEquals(note,sent.get("body").asText());assertEquals(code,sent.get("giftCode").asText());assertEquals(original.get("name"),sent.get("giftName").asText());assertEquals(original.get("asset_path"),sent.get("giftAssetPath").asText());
+            assertEquals(code,f.transport.tree(f.a.get("/api/gifts")).get("recent").get(0).get("code").asText());
+            assertTrue(f.transport.tree(f.b.get("/api/gifts")).get("recent").isEmpty());
             jdbc.update("UPDATE gift_catalog SET active=false,name='Changed catalogue label' WHERE code=?",code);
             try{for(int i=0;i<3;i++){gift(a,key,note);assertEquals(sent,f.frame(a,"chat.sent").get("message"));}gift(a,UUID.randomUUID(),note);assertEquals("INVALID_GIFT",f.frame(a,"chat.error").get("code").asText());}
             finally{jdbc.update("UPDATE gift_catalog SET active=true,name=? WHERE code=?",original.get("name"),code);}

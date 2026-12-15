@@ -201,3 +201,24 @@ body{overflow:hidden}
   @keyframes planet-surface { to { background-position: 48px 0; } }
   @keyframes ring-glimmer { to { background-position: 100% 0; } }
 }
+
+.messages .message .bubble.gift-bubble {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body:not(.still-stickers) .gift-bubble > img:not([hidden]) + strong { display: none; }
+.gifts-dialog .gift-search { display: flex; flex-direction: column; gap: 10px; }
+.sticker-groups { display: flex; gap: 6px; overflow-x: auto; padding: 3px; }
+.sticker-groups button {
+  flex: none; padding: 7px 13px; min-height: 38px;
+  border: 1px solid transparent; border-radius: 999px;
+  background: transparent; color: inherit;
+}
+.sticker-groups button[aria-pressed=true] { background: #304757; border-color: #80949c; }
+.sticker-groups button:focus-visible, .sticker-choice:focus-visible { outline: 2px solid #ffdbac; outline-offset: -2px; }
+.gift-grid > h3 { grid-column: 1/-1; margin: 8px 0 0; font-size: 14px; }
+.gift-grid .sticker-choice { background: transparent; border: 0; min-height: 72px; }
+.gift-grid .sticker-choice:is(:hover,:focus-visible) { background: #304757; }
