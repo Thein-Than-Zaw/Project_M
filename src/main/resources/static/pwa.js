@@ -45,45 +45,42 @@ function condition(code) {
   return code >= 51 ? 'Drizzle' : 'Fog';
 }
 function mountWeather(board) {
-  board.innerHTML = '<div class="forecast-pair"></div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather by Open-Meteo</a>';
-  const pair = board.firstElementChild;
-  for (const slot of [0,1]) {
-    const card = document.createElement('section');
-    card.className = 'forecast-city';
-    card.innerHTML = '<select></select><time></time><strong>—</strong><p></p><small></small>';
-    pair.append(card);
-    const [select,time,temp,sky,rain] = card.children;
-    select.setAttribute('aria-label', 'Saved city ' + (slot + 1));
-    for (const [name] of cities) select.add(new Option(name,name));
-    const key = 'weather-city-' + slot;
-    select.value = readSetting(key, slot ? 'Bangkok' : 'Yangon');
-    if (select.selectedIndex < 0) select.selectedIndex = slot ? 4 : 0;
-    let formatter, seq = 0;
-    function tick() { time.textContent = formatter.format(new Date()); }
-    async function refresh() {
-      const id = ++seq;
-      const [,lat,lon,zone] = cities[select.selectedIndex];
-      formatter = new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'});
-      tick();
-      temp.textContent = '—'; sky.textContent = 'Updating…'; rain.textContent = '';
-      try {
-        const params = new URLSearchParams({latitude:lat, longitude:lon,current:'temperature_2m,weather_code',hourly:'precipitation_probability',forecast_hours:6});
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?' + params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
-        if (!res.ok) throw new Error();
-        const {current,hourly} = await res.json();
-        if (id !== seq) return;
-        if (!Number.isFinite(current?.temperature_2m)) throw new Error();
-        temp.textContent = Math.round(current.temperature_2m) + '°C';
-        sky.textContent = condition(current.weather_code);
-        const values = hourly?.precipitation_probability?.filter(Number.isFinite) || [];
-        if (values.length) rain.textContent = 'Rain · next 6h up to ' + Math.max(...values) + '%';
-      } catch { if (id === seq) sky.textContent = 'Forecast unavailable'; }
-    }
-    select.onchange = () => { saveSetting(key,select.value); refresh(); };
-    refresh();
-    setInterval(tick,10000);
-    setInterval(refresh,900000);
+  board.innerHTML = '<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather by Open-Meteo</a>';
+  const card = document.createElement('section');
+  card.className = 'forecast-city';
+  card.innerHTML = '<select></select><time></time><strong>—</strong><p></p><small></small>';
+  board.prepend(card);
+  const [select,time,temp,sky,rain] = card.children;
+  select.setAttribute('aria-label', 'Saved city');
+  for (const [name] of cities) select.add(new Option(name,name));
+  const key = 'weather-city-0';
+  select.value = readSetting(key, 'Yangon');
+  if (select.selectedIndex < 0) select.selectedIndex = 0;
+  let formatter, seq = 0;
+  function tick() { time.textContent = formatter.format(new Date()); }
+  async function refresh() {
+    const id = ++seq;
+    const [,lat,lon,zone] = cities[select.selectedIndex];
+    formatter = new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'});
+    tick();
+    temp.textContent = '—'; sky.textContent = 'Updating…'; rain.textContent = '';
+    try {
+      const params = new URLSearchParams({latitude:lat, longitude:lon,current:'temperature_2m,weather_code',hourly:'precipitation_probability',forecast_hours:6});
+      const res = await fetch('https://api.open-meteo.com/v1/forecast?' + params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+      if (!res.ok) throw new Error();
+      const {current,hourly} = await res.json();
+      if (id !== seq) return;
+      if (!Number.isFinite(current?.temperature_2m)) throw new Error();
+      temp.textContent = Math.round(current.temperature_2m) + '°C';
+      sky.textContent = condition(current.weather_code);
+      const values = hourly?.precipitation_probability?.filter(Number.isFinite) || [];
+      if (values.length) rain.textContent = 'Rain · next 6h up to ' + Math.max(...values) + '%';
+    } catch { if (id === seq) sky.textContent = 'Forecast unavailable'; }
   }
+  select.onchange = () => { saveSetting(key,select.value); refresh(); };
+  refresh();
+  setInterval(tick,10000);
+  setInterval(refresh,900000);
 }
 
 if (pages.includes(location.pathname)) {

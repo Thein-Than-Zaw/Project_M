@@ -236,7 +236,7 @@ body:not(.still-stickers) .gift-bubble > img:not([hidden]) + strong { display: n
 @media (display-mode: standalone) and (max-width: 760px) {
   .chat-world {
     box-sizing: border-box;
-    padding-top: env(safe-area-inset-top);
+    /* The conversation header already owns the top safe-area inset. */
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 }

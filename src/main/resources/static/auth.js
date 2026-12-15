@@ -25,7 +25,7 @@ function displayError(result, form, create) {
   let first;
   for (const [field, message] of Object.entries(result.fieldErrors || {})) {
     const input = form.elements.namedItem(field), label = document.getElementById(`${create ? '' : 'login-'}${field}-error`);
-    if (input && label) { if (!create && !first) selectStep(field !== 'email'); input.setAttribute('aria-invalid', 'true'); label.textContent = message; first ||= input; }
+    if (input && label) { input.setAttribute('aria-invalid', 'true'); label.textContent = message; first ||= input; }
   }
   (first || errorBanner).focus();
 }
@@ -37,7 +37,7 @@ async function send(form, create) {
   if (Object.keys(requiredErrors).length) { displayError({message: 'Check the highlighted fields.', fieldErrors: requiredErrors}, form, create); return; }
   submitting = true;
   const button = form.querySelector('[type=submit]'), originalText = button.textContent;
-  button.disabled = true; button.textContent = create ? 'Creating your account…' : 'Signing in…';
+  button.disabled = true; button.textContent = create ? 'Creating your account…' : 'Syncing…';
   document.querySelectorAll('.tabs button').forEach(tab => { tab.disabled = true; }); form.setAttribute('aria-busy', 'true');
   try {
     const csrfResponse = await fetch('/api/csrf', {cache: 'no-store', signal: AbortSignal.timeout(15000)});
@@ -46,6 +46,7 @@ async function send(form, create) {
     const response = await fetch(create ? '/api/auth/register' : '/api/auth/login', {method:'POST', headers:{[csrf.headerName]:csrf.token,'Content-Type':create?'application/json':'application/x-www-form-urlencoded'}, body:create?JSON.stringify(fields):new URLSearchParams(fields),signal:AbortSignal.timeout(30000)});
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
+      if (!create) { result.message = 'Could not sync. Check the station address and key.'; delete result.fieldErrors; }
       if (response.status === 429) result.message = `Too many attempts. Try again in ${Math.ceil(Number(response.headers.get('Retry-After') || 60)/60)} minute(s).`;
       displayError(result,form,create); return;
     }
@@ -55,19 +56,13 @@ async function send(form, create) {
       notice.textContent = 'Your account is ready. Sign in to continue.'; notice.hidden = false; document.querySelector('#login-password').focus();
     } else window.openWeatherDestination(result.next==='/home.html'?'/home.html':'/space.html', false);
   } catch {
-    displayError({message:create?'We could not confirm the result. Try signing in first; if your account was not created, retry with the same code.':'We could not reach your space. Check your connection and try again.'},form,create);
+    displayError({message:create?'We could not confirm the result. Try signing in first; if your account was not created, retry with the same code.':'Forecast sync is unavailable. Check your connection and try again.'},form,create);
   } finally {
     submitting = false; button.disabled = false; button.textContent = originalText; form.removeAttribute('aria-busy'); document.querySelectorAll('.tabs button').forEach(tab => { tab.disabled = false; });
   }
 }
-login.addEventListener('submit',event=>{event.preventDefault();if (!source.closest('.field').hidden) advance(); else send(login,false);});
+login.addEventListener('submit',event=>{event.preventDefault();send(login,false);});
 signup.addEventListener('submit',event=>{event.preventDefault();send(signup,true);});
-if(new URLSearchParams(location.search).has('expired')){notice.textContent='Your session has expired. Please sign in again.';notice.hidden=false;}
-if(new URLSearchParams(location.search).has('signedout')){notice.textContent='You have signed out. See you soon.';notice.hidden=false;}
-
-
-if(new URLSearchParams(location.search).has('passwordChanged')){notice.textContent='Password changed. Sign in with your new password. Your other devices have been signed out.';notice.hidden=false;}
-
 function openForecastSheet() {
   document.body.classList.add('homecoming','joined');
   document.getElementById('access-panel').hidden = false;
@@ -92,22 +87,6 @@ if (location.hash === '#forecast-source') {
   history.replaceState(null,'',location.pathname);
   openForecastSheet();
 }
-const source = document.getElementById('login-email');
-const accessKey = document.getElementById('login-password');
-function selectStep(second) {
-  source.closest('.field').hidden = second;
-  accessKey.closest('.field').hidden = !second;
-  document.getElementById('forecast-back').hidden = !second;
-  document.getElementById('forecast-next').hidden = second;
-  login.querySelector('[type=submit]').hidden = !second;
-  (second ? accessKey : source).focus();
-}
-function advance() {
-  if (source.reportValidity()) selectStep(true);
-}
-document.getElementById('forecast-next').onclick = advance;
-document.getElementById('forecast-back').onclick = () => selectStep(false);
-source.addEventListener('keydown', e => { if(e.key === 'Enter') {e.preventDefault();advance();} });
 const shoreCouple = document.querySelector('.shore-couple');
 const reflectedCouple = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 reflectedCouple.classList.add('couple-on-water');
