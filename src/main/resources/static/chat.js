@@ -247,7 +247,7 @@ async function loadGifts(more=false){
   try{
     const path=giftDirection==='browse'?`/api/gifts?pack=${encodeURIComponent($('#gift-pack').value)}&q=${encodeURIComponent($('#gift-search').value)}&offset=${giftOffset}`:`/api/gifts/history?direction=${giftDirection}${giftBefore?`&before=${giftBefore}`:''}`;
     const page=await get(path);if(generation!==giftGeneration)return;
-    if(page.packs){const select=$('#gift-pack'),previous=select.value;select.replaceChildren(new Option('All packs',''),...page.packs.map(p=>new Option(p==='blobfox'?'Blobfox · foxes':p==='bunhd'?'BunHD · bunnies':p==='mochi'?'Mochi · little bunny':p==='neocat'?'Neocat · cats':p,p)));select.value=previous;}
+    if(page.packs){const select=$('#gift-pack'),previous=select.value;select.replaceChildren(new Option('All packs',''),...page.packs.map(p=>new Option(p==='blobfox'?'Blobfox · foxes':p==='bunhd'?'BunHD · bunnies':p==='mochi'?'Mochi · little bunny':p==='neocat'?'Neocat · cats':p==='noto'?'Animated Noto Emoji':p,p)));select.value=previous;}
     const fragment=document.createDocumentFragment();
     for(const item of page.items){
       if(giftDirection==='browse'){

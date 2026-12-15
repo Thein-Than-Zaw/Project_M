@@ -10,3 +10,7 @@ Provided AS IS, without warranties or conditions of any kind.
 Neocat artwork by Volpeon. Source: https://volpeon.ink/emojis/neocat/
 Original images used unchanged under CC BY-NC-SA 4.0.
 https://creativecommons.org/licenses/by-nc-sa/4.0/ (see neocat/LICENSE.txt).
+
+Animated Noto Emoji by Google. https://googlefonts.github.io/noto-emoji-animation/
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+The original animated WebP images were resized and converted to looping APNG.
